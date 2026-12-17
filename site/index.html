@@ -41,45 +41,30 @@
     <link rel="apple-touch-icon" href="assets/icon-256.png" />
     <style>
       :root {
+        color-scheme: light dark;
         --background: #ffffff;
-        --hero-background: #f5f5f7;
         --foreground: #1d1d1f;
-        --muted: #6e6e73;
-        --subtle: #86868b;
-        --line: #e5e5ea;
+        --muted: #636368;
+        --line: #e8e8ec;
+        --tint: rgba(0, 0, 0, 0.05);
+        --tint-hover: rgba(0, 0, 0, 0.09);
         --primary: #5856d6;
         --primary-hover: #4947c2;
         --highlight: #5856d6;
-        --button-dark: #1d1d1f;
-        --button-dark-hover: #323236;
-        --frame: #ffffff;
-        --frame-bar: #f5f5f7;
-        --panel: #f5f5f7;
-        --shadow:
-          0 1px 2px rgba(17, 17, 26, 0.05),
-          0 24px 48px -16px rgba(17, 17, 26, 0.16);
-        --fade: rgba(245, 245, 247, 0.55);
+        --photo-shadow: 0 1px 2px rgba(17, 17, 26, 0.04);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          color-scheme: dark;
           --background: #1c1c1e;
-          --hero-background: #1c1c1e;
           --foreground: #f5f5f7;
           --muted: #a1a1a6;
-          --subtle: #86868b;
-          --line: #38383b;
+          --line: #363639;
+          --tint: rgba(255, 255, 255, 0.09);
+          --tint-hover: rgba(255, 255, 255, 0.15);
           --primary: #5e5ce6;
           --primary-hover: #6b69f4;
-          --highlight: #8d8bff;
-          --button-dark: #f5f5f7;
-          --button-dark-hover: #ffffff;
-          --frame: #2a2a2c;
-          --frame-bar: #323235;
-          --panel: #2a2a2c;
-          --shadow:
-            0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 60px -20px rgba(0, 0, 0, 0.7);
-          --fade: rgba(28, 28, 30, 0.6);
+          --highlight: #9d9bff;
+          --photo-shadow: 0 0 0 transparent;
         }
       }
       * {
@@ -87,19 +72,15 @@
       }
       html {
         scroll-behavior: smooth;
+        scroll-padding-top: 84px;
         -webkit-text-size-adjust: 100%;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
       }
       body {
         margin: 0;
         background: var(--background);
         color: var(--foreground);
         font:
-          17px/1.55 -apple-system,
+          16px/1.5 -apple-system,
           BlinkMacSystemFont,
           "SF Pro Text",
           "Helvetica Neue",
@@ -110,7 +91,7 @@
       }
       img {
         display: block;
-        max-width: 100%;
+        width: 100%;
         height: auto;
       }
       a {
@@ -119,225 +100,184 @@
       }
       h1,
       h2,
-      h3 {
-        margin: 0;
-        font-weight: 700;
-        letter-spacing: -0.022em;
-        text-wrap: balance;
-      }
+      h3,
       p {
         margin: 0;
       }
-      .container {
-        max-width: 1152px;
-        margin: 0 auto;
-        padding-inline: max(20px, env(safe-area-inset-left, 0px));
-      }
-      section[id] {
-        scroll-margin-top: 88px;
-      }
-
-      .header {
-        position: fixed;
-        inset: 0 0 auto 0;
-        z-index: 50;
-        padding-top: env(safe-area-inset-top, 0px);
-        backdrop-filter: saturate(180%) blur(14px);
-        -webkit-backdrop-filter: saturate(180%) blur(14px);
-        background: color-mix(in srgb, var(--background) 72%, transparent);
-      }
-      .header nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        height: 72px;
-      }
-      .logo {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        text-decoration: none;
-        font-size: 21px;
+      h1,
+      h2,
+      h3 {
         font-weight: 600;
-        letter-spacing: -0.02em;
+        text-wrap: balance;
       }
-      .logo img {
-        width: 34px;
-        height: 34px;
+      h2 {
+        font-size: clamp(26px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.024em;
       }
-      .menu {
-        display: flex;
-        align-items: center;
-        gap: 28px;
+      h3 {
+        font-size: 16px;
+        line-height: 1.4;
+        letter-spacing: -0.008em;
+      }
+      ul {
         list-style: none;
         margin: 0;
         padding: 0;
       }
-      .menu a {
-        text-decoration: none;
-        transition: color 0.15s ease;
+      :focus-visible {
+        outline: 2px solid var(--highlight);
+        outline-offset: 3px;
+        border-radius: 8px;
       }
-      .menu .text-link a:hover {
-        color: var(--highlight);
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-inline: max(24px, env(safe-area-inset-left, 0px))
+          max(24px, env(safe-area-inset-right, 0px));
       }
-      .pill {
+      .lead {
+        margin-top: 10px;
+        color: var(--muted);
+      }
+
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        padding-top: env(safe-area-inset-top, 0px);
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--background) 88%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      .header nav,
+      .menu {
+        display: flex;
+        align-items: center;
+      }
+      .header nav {
+        justify-content: space-between;
+        height: 60px;
+      }
+      .logo {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 18px;
+        min-height: 44px;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .logo img {
+        width: 28px;
+        height: 28px;
+      }
+      .menu a:not(.button) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
         border-radius: 999px;
-        font-size: 15px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .menu a:not(.button):hover {
+        background: var(--tint);
+        color: var(--foreground);
+      }
+      .menu .button {
+        margin-left: 8px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--tint);
+        font-size: 14px;
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
-        transition:
-          background-color 0.15s ease,
-          transform 0.1s ease;
+        transition: background-color 0.15s ease;
       }
-      .pill:active {
-        transform: scale(0.96);
+      .button:hover {
+        background: var(--tint-hover);
       }
-      .pill-primary {
+      .button.primary {
         background: var(--primary);
         color: #fff;
       }
-      .pill-primary:hover {
+      .button.primary:hover {
         background: var(--primary-hover);
       }
-      .pill-dark {
-        background: var(--button-dark);
-        color: var(--background);
+      .button.large {
+        min-height: 44px;
+        padding: 0 20px;
+        font-size: 16px;
       }
-      .pill-dark:hover {
-        background: var(--button-dark-hover);
-      }
-      @media (max-width: 860px) {
-        .menu .text-link {
-          display: none;
-        }
-        .menu {
-          gap: 10px;
-        }
-      }
-      @media (max-width: 420px) {
-        .menu .github-link {
-          display: none;
-        }
+      .button svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
       }
 
-      .hero {
-        position: relative;
-        padding-top: 168px;
-        text-align: center;
-        overflow: hidden;
+      .intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 28px 48px;
       }
-      .hero-grid {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: linear-gradient(
-          to bottom,
-          var(--hero-background),
-          var(--background) 70%
-        );
+      .hero {
+        padding-top: clamp(40px, 6vw, 72px);
       }
       .hero h1 {
-        font-size: clamp(38px, 6vw, 64px);
-        line-height: 1.08;
-        letter-spacing: -0.03em;
-        max-width: 13em;
-        margin: 0 auto;
+        max-width: 11em;
+        font-size: clamp(38px, 5.5vw, 64px);
+        line-height: 1.04;
+        letter-spacing: -0.034em;
       }
       .hero h1 span {
         color: var(--highlight);
       }
       .hero .subheading {
         max-width: 34em;
-        margin: 20px auto 0;
-        font-size: 19px;
+        margin-top: 18px;
+        font-size: 18px;
         color: var(--muted);
+      }
+      .get {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
       }
       .store-buttons {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 16px;
-        margin-top: 32px;
-      }
-      .store-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 212px;
-        padding: 10px 26px 10px 22px;
-        border-radius: 999px;
-        text-decoration: none;
-        text-align: left;
-        transition:
-          background-color 0.15s ease,
-          transform 0.1s ease;
-      }
-      .store-button:active {
-        transform: scale(0.97);
-      }
-      .store-button svg {
-        width: 26px;
-        height: 26px;
-        flex: none;
-      }
-      .store-button small {
-        display: block;
-        font-size: 12px;
-        line-height: 1.3;
-        opacity: 0.8;
-      }
-      .store-button strong {
-        display: block;
-        font-size: 18px;
-        line-height: 1.25;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-      }
-      .store-button.primary {
-        background: var(--primary);
-        color: #fff;
-      }
-      .store-button.primary:hover {
-        background: var(--primary-hover);
-      }
-      .store-button.dark {
-        background: var(--button-dark);
-        color: var(--background);
-      }
-      .store-button.dark:hover {
-        background: var(--button-dark-hover);
+        gap: 8px;
       }
       .brew {
         display: flex;
         align-items: center;
         width: fit-content;
         max-width: 100%;
-        margin: 20px auto 0;
-        padding: 4px 4px 4px 18px;
-        border-radius: 999px;
-        background: var(--frame);
-        box-shadow: 0 0 0 1px var(--line);
-        font-size: 14px;
-        text-align: left;
-      }
-      .brew-label {
-        flex: none;
-        margin-right: 12px;
-        padding-right: 12px;
-        border-right: 1px solid var(--line);
-        color: var(--muted);
+        min-height: 40px;
+        padding: 2px 4px 2px 14px;
+        border-radius: 10px;
+        background: var(--tint);
       }
       .brew code {
         min-width: 0;
-        white-space: nowrap;
         font:
-          13px/1.4 ui-monospace,
+          13px/1.5 ui-monospace,
           "SF Mono",
           Menlo,
           monospace;
@@ -345,27 +285,24 @@
         -webkit-user-select: all;
       }
       .brew code:last-child {
-        margin-right: 14px;
+        margin-right: 10px;
       }
       .brew-copy {
         flex: none;
         display: grid;
         place-items: center;
-        width: 32px;
-        height: 32px;
-        margin-left: 8px;
+        width: 36px;
+        height: 36px;
+        margin-left: 6px;
         padding: 0;
         border: 0;
-        border-radius: 999px;
+        border-radius: 8px;
         background: none;
         color: var(--muted);
         cursor: pointer;
-        transition:
-          background-color 0.15s ease,
-          color 0.15s ease;
       }
       .brew-copy:hover {
-        background: color-mix(in srgb, var(--foreground) 8%, transparent);
+        background: var(--tint);
         color: var(--foreground);
       }
       .brew-copy svg {
@@ -380,233 +317,98 @@
         display: block;
         color: var(--highlight);
       }
-      @media (max-width: 560px) {
-        .brew {
-          padding: 6px 6px 6px 16px;
-          border-radius: 16px;
-        }
-        .brew-label {
-          display: none;
-        }
-        .brew code {
-          white-space: normal;
-        }
-      }
-      .hero-note {
-        margin-top: 16px;
+      .note {
         font-size: 14px;
-        color: var(--subtle);
+        color: var(--muted);
       }
-      .hero-shot {
-        position: relative;
-        margin: 64px auto 0;
-        max-width: 1040px;
-      }
-      .hero-shot::after {
-        content: "";
-        position: absolute;
-        left: -40px;
-        right: -40px;
-        bottom: 0;
-        height: 45%;
-        background: linear-gradient(
-          to bottom,
-          transparent,
-          var(--fade) 45%,
-          var(--background)
-        );
-        pointer-events: none;
-      }
-      .frame {
-        background: var(--frame);
-        border-radius: 12px;
+
+      .shot {
         overflow: hidden;
+        border-radius: 16px;
+        background: var(--background);
         box-shadow:
-          var(--shadow),
-          0 0 0 1px var(--line);
+          0 0 0 1px var(--line),
+          var(--photo-shadow);
       }
-      .frame-bar {
-        display: flex;
-        gap: 8px;
-        padding: 13px 16px;
-        background: var(--frame-bar);
-        border-bottom: 1px solid var(--line);
-      }
-      .frame-bar span {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: #ff5f57;
-      }
-      .frame-bar span:nth-child(2) {
-        background: #febc2e;
-      }
-      .frame-bar span:nth-child(3) {
-        background: #28c840;
-      }
-      .frame picture,
-      .frame img {
-        width: 100%;
+      .hero .shot {
+        margin-top: clamp(32px, 4vw, 48px);
       }
 
       .facts {
-        padding: 8px 0 24px;
-        text-align: center;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 40px;
       }
-      .facts p {
-        color: var(--muted);
-        font-size: 16px;
-      }
-      .facts ul {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px 40px;
-        list-style: none;
-        margin: 20px 0 0;
-        padding: 0;
-      }
-      .facts li {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
+      .facts li + li {
+        padding-left: 32px;
+        border-left: 1px solid var(--line);
       }
       .facts strong {
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: -0.025em;
+        display: block;
+        font-size: 32px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.026em;
         font-variant-numeric: tabular-nums;
       }
       .facts span {
         color: var(--muted);
-        font-size: 16px;
+        font-size: 14px;
+      }
+      .facts + .note {
+        margin-top: 16px;
       }
 
-      .benefit {
-        padding-block: clamp(64px, 9vw, 112px);
+      .section {
+        padding-top: clamp(72px, 9vw, 112px);
       }
       .benefit-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: clamp(40px, 7vw, 96px);
-        align-items: center;
+        grid-template-columns: minmax(0, 380px) minmax(0, 680px);
+        justify-content: space-between;
+        align-items: start;
+        gap: 32px 64px;
       }
-      .benefit.flip .benefit-media {
-        order: 2;
+      .benefit-text {
+        position: sticky;
+        top: 92px;
       }
-      .benefit h2 {
-        font-size: clamp(30px, 4vw, 44px);
-        line-height: 1.1;
-        letter-spacing: -0.028em;
+      .shot.narrow {
+        width: 100%;
+        max-width: 400px;
+        justify-self: center;
       }
-      .benefit .lead {
-        margin-top: 14px;
-        color: var(--muted);
-        max-width: 30em;
-      }
-      .bullets {
-        list-style: none;
-        margin: 32px 0 0;
-        padding: 0;
-        display: grid;
-        gap: 26px;
-      }
-      .bullets li {
-        display: flex;
-        gap: 16px;
-      }
-      .bullets svg {
-        flex: none;
-        width: 24px;
-        height: 24px;
-        margin-top: 2px;
-        color: var(--highlight);
-      }
-      .bullets h3 {
-        font-size: 17px;
-        font-weight: 600;
-        line-height: 1.4;
-        letter-spacing: -0.01em;
-      }
-      .bullets p {
-        margin-top: 2px;
-        font-size: 16px;
-        color: var(--muted);
-      }
-      .benefit-media .frame {
-        max-width: 520px;
-        margin-inline: auto;
-      }
-      .benefit-media .frame.narrow {
-        max-width: 380px;
-        border-radius: 16px;
-      }
-      @media (max-width: 860px) {
-        .benefit-grid {
-          grid-template-columns: 1fr;
-        }
-        .benefit.flip .benefit-media {
-          order: 0;
-        }
-      }
-
-      .extras {
-        padding-block: clamp(56px, 8vw, 96px);
+      .points {
+        margin-top: 24px;
         border-top: 1px solid var(--line);
       }
-      .extras h2,
-      .privacy h2,
-      .faq-intro h2,
-      .cta h2 {
-        font-size: clamp(28px, 3.8vw, 40px);
-        line-height: 1.1;
-        letter-spacing: -0.028em;
+      .points li {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
       }
-      .extras .bullets {
-        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-        gap: 30px 48px;
-        margin-top: 40px;
-      }
-
-      .privacy {
-        padding-block: clamp(64px, 9vw, 112px);
-        background: var(--hero-background);
-        text-align: center;
-      }
-      .privacy .lead {
-        margin: 14px auto 0;
-        max-width: 32em;
+      .points p,
+      .columns p {
+        margin-top: 2px;
+        font-size: 15px;
         color: var(--muted);
       }
-      .privacy .bullets {
-        grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-        gap: 32px;
-        margin-top: 48px;
-        text-align: left;
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+        gap: 0 40px;
+        margin-top: 28px;
+      }
+      .columns li {
+        padding: 16px 0 24px;
+        border-top: 1px solid var(--line);
       }
 
-      .faq {
-        padding-block: clamp(64px, 9vw, 112px);
-      }
       .faq-grid {
         display: grid;
-        grid-template-columns: 0.8fr 1.2fr;
-        gap: 48px;
-      }
-      .faq-intro .label {
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--highlight);
-      }
-      .faq-intro h2 {
-        margin-top: 12px;
-      }
-      .faq-intro h2 + p {
-        margin-top: 16px;
-        color: var(--muted);
-      }
-      .faq-intro a {
-        color: var(--highlight);
+        grid-template-columns: minmax(0, 380px) minmax(0, 680px);
+        justify-content: space-between;
+        align-items: start;
+        gap: 24px 64px;
       }
       .faq-list {
         border-top: 1px solid var(--line);
@@ -619,10 +421,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 24px;
-        padding: 20px 4px;
-        font-size: 18px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        min-height: 52px;
+        padding: 12px 0;
+        font-weight: 500;
         cursor: pointer;
         list-style: none;
       }
@@ -630,25 +431,27 @@
         display: none;
       }
       summary::after {
-        content: "+";
+        content: "";
         flex: none;
-        font-size: 26px;
-        font-weight: 400;
-        line-height: 1;
-        color: var(--highlight);
-        transition: transform 0.2s ease;
-      }
-      details[open] summary::after {
+        width: 8px;
+        height: 8px;
+        margin: -4px 4px 0 0;
+        border: solid var(--muted);
+        border-width: 0 1.5px 1.5px 0;
         transform: rotate(45deg);
       }
-      details .answer {
-        padding: 0 4px 24px;
+      summary:hover::after {
+        border-color: var(--foreground);
+      }
+      details[open] summary::after {
+        margin-top: 4px;
+        transform: rotate(225deg);
+      }
+      .answer {
+        padding: 0 32px 20px 0;
         color: var(--muted);
       }
-      details .answer p + p {
-        margin-top: 12px;
-      }
-      details .answer code {
+      .answer code {
         font:
           0.88em ui-monospace,
           "SF Mono",
@@ -656,124 +459,77 @@
           monospace;
         color: var(--foreground);
       }
-      @media (max-width: 860px) {
-        .faq-grid {
-          grid-template-columns: 1fr;
-          gap: 24px;
-        }
-      }
 
-      .cta {
-        padding-block: 0 clamp(64px, 9vw, 112px);
-      }
-      .cta-panel {
-        position: relative;
-        overflow: hidden;
-        border-radius: 20px;
-        padding: clamp(40px, 7vw, 80px) 24px;
-        text-align: center;
-        background: #1c1c1e;
-        color: #f5f5f7;
-        box-shadow: 0 0 0 1px #ffffff14;
-      }
-      .cta-panel::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          ellipse 60% 70% at 50% 0%,
-          #5e5ce640,
-          transparent 70%
-        );
-      }
-      .cta-panel > * {
-        position: relative;
-      }
-      .cta-panel > img {
-        width: 88px;
-        height: 88px;
-        margin: 0 auto 24px;
-      }
-      .cta-panel > p {
-        margin: 14px auto 0;
-        max-width: 30em;
-        color: #a1a1a6;
-      }
-      .cta-panel .store-button.primary {
-        background: #5e5ce6;
-      }
-      .cta-panel .store-button.primary:hover {
-        background: #6b69f4;
-      }
-      .cta-panel .store-button.dark {
-        background: #f5f5f7;
-        color: #1c1c1e;
-      }
-      .cta-panel .store-button.dark:hover {
-        background: #ffffff;
-      }
-      .cta-panel .brew {
-        background: #2a2a2c;
-        box-shadow: 0 0 0 1px #ffffff14;
-      }
-      .cta-panel .brew-label {
-        border-color: #ffffff1f;
-        color: #a1a1a6;
-      }
-      .cta-panel .brew-copy {
-        color: #a1a1a6;
-      }
-      .cta-panel .brew-copy:hover {
-        background: #ffffff14;
-        color: #f5f5f7;
-      }
-      .cta-panel .brew-copy.copied .check {
-        color: #8d8bff;
-      }
-      .cta-panel .hero-note {
-        color: #86868b;
-      }
-
-      footer {
+      .cta .container > .intro {
+        align-items: center;
+        padding-block: 48px;
         border-top: 1px solid var(--line);
-        padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px));
-        font-size: 15px;
+      }
+      footer {
+        padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+        font-size: 14px;
       }
       .footer-grid {
         display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr;
+        grid-template-columns: 1fr 160px 160px;
         gap: 32px;
+        padding-top: 32px;
+        border-top: 1px solid var(--line);
       }
       .footer-grid p {
-        margin-top: 12px;
+        margin-top: 4px;
         color: var(--muted);
-        max-width: 22em;
       }
-      .footer-grid h4 {
-        margin: 0 0 12px;
-        font-size: 15px;
-        font-weight: 600;
-      }
-      .footer-grid ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 8px;
+      .footer-grid h2 {
+        margin-bottom: 6px;
+        font-size: 14px;
+        letter-spacing: 0;
       }
       .footer-grid ul a {
+        display: inline-block;
+        padding: 4px 0;
         color: var(--muted);
         text-decoration: none;
       }
       .footer-grid ul a:hover {
-        color: var(--highlight);
+        color: var(--foreground);
       }
-      .footer-bottom {
-        margin-top: 40px;
-        color: var(--subtle);
-        font-size: 14px;
+
+      @media (max-width: 900px) {
+        .benefit-grid,
+        .faq-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .benefit-text {
+          position: static;
+        }
       }
       @media (max-width: 640px) {
+        .container {
+          padding-inline: 16px;
+        }
+        .text-link {
+          display: none;
+        }
+        .button.large {
+          padding: 0 15px;
+          font-size: 15px;
+        }
+        .facts li + li {
+          padding-left: 14px;
+        }
+        .facts strong {
+          font-size: 24px;
+        }
+        .facts span {
+          display: block;
+          padding-right: 8px;
+          font-size: 13px;
+          line-height: 1.35;
+        }
+        .shot {
+          border-radius: 12px;
+        }
         .footer-grid {
           grid-template-columns: 1fr 1fr;
         }
@@ -781,29 +537,26 @@
           grid-column: 1 / -1;
         }
       }
-
-      .reveal {
-        opacity: 0;
-        transform: translateY(18px);
-        transition:
-          opacity 0.6s ease,
-          transform 0.6s ease;
-      }
-      .reveal.visible {
-        opacity: 1;
-        transform: none;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .reveal {
-          opacity: 1;
-          transform: none;
-          transition: none;
+      @media (pointer: coarse) {
+        .button,
+        .menu a:not(.button),
+        .brew-copy {
+          min-height: 44px;
+        }
+        .brew-copy {
+          width: 44px;
+        }
+        .footer-grid ul a {
+          padding: 10px 0;
         }
       }
-      :focus-visible {
-        outline: 3px solid var(--highlight);
-        outline-offset: 3px;
-        border-radius: 8px;
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .button {
+          transition: none;
+        }
       }
     </style>
   </head>
@@ -814,24 +567,18 @@
           ><img
             src="assets/icon-256.png"
             alt=""
-            width="38"
-            height="38"
+            width="28"
+            height="28"
           />Tally</a
         >
         <ul class="menu">
           <li class="text-link"><a href="#features">Features</a></li>
           <li class="text-link"><a href="#privacy">Privacy</a></li>
           <li class="text-link"><a href="#faq">FAQ</a></li>
-          <li class="github-link">
-            <a
-              class="pill pill-dark"
-              href="https://github.com/dheerajkoppu/tally"
-              >GitHub</a
-            >
-          </li>
+          <li><a href="https://github.com/dheerajkoppu/tally">GitHub</a></li>
           <li>
             <a
-              class="pill pill-primary"
+              class="button"
               href="https://github.com/dheerajkoppu/tally/releases/latest/download/Tally.zip"
               >Download</a
             >
@@ -839,847 +586,454 @@
         </ul>
       </nav>
     </header>
-
     <main id="top">
       <section class="hero">
-        <div class="hero-grid" aria-hidden="true"></div>
         <div class="container">
-          <h1>See which <span>apps</span> are really using your Mac</h1>
-          <p class="subheading">
-            Tally counts every helper process toward the app it belongs to, so a
-            thousand processes become a list of apps you recognize. Free, open
-            source, and nothing leaves your Mac.
-          </p>
-          <div class="store-buttons">
-            <a
-              class="store-button primary"
-              href="https://github.com/dheerajkoppu/tally/releases/latest/download/Tally.zip"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path
-                  d="M16.37 12.64c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.47-.03-.01-2.3-.88-2.33-3.52zM14.2 6.19c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.07 1.96-.49 2.56-1.21z"
-                />
-              </svg>
-              <span
-                ><small>Free download</small
-                ><strong>Download for Mac</strong></span
-              >
-            </a>
-            <a
-              class="store-button dark"
-              href="https://github.com/dheerajkoppu/tally"
-            >
-              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path
-                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                />
-              </svg>
-              <span
-                ><small>Open source</small><strong>View on GitHub</strong></span
-              >
-            </a>
-          </div>
-          <div class="brew">
-            <span class="brew-label">Homebrew</span>
-            <code>brew install --cask dheerajkoppu/tap/tally</code>
-            <button
-              class="brew-copy"
-              type="button"
-              aria-label="Copy the Homebrew command"
-            >
-              <svg
-                class="copy"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
-                <path
-                  d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5"
-                />
-              </svg>
-              <svg
-                class="check"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m3.5 8.5 3 3 6-7" />
-              </svg>
-            </button>
-          </div>
-          <p class="hero-note">macOS 15 or later · Apple silicon and Intel</p>
-          <div class="hero-shot">
-            <div class="frame">
-              <div class="frame-bar" aria-hidden="true">
-                <span></span><span></span><span></span>
+          <div class="intro">
+            <div>
+              <h1>See which <span>apps</span> are really using your Mac</h1>
+              <p class="subheading">
+                Tally counts every helper process toward the app it belongs to,
+                so a thousand processes become a list of apps you recognize.
+                Free, open source, and nothing leaves your Mac.
+              </p>
+            </div>
+            <div class="get">
+              <div class="store-buttons">
+                <a
+                  class="button primary large"
+                  href="https://github.com/dheerajkoppu/tally/releases/latest/download/Tally.zip"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16.37 12.64c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.47-.03-.01-2.3-.88-2.33-3.52zM14.2 6.19c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.07 1.96-.49 2.56-1.21z"
+                    /></svg
+                  >Download for Mac</a
+                >
+                <a
+                  class="button large"
+                  href="https://github.com/dheerajkoppu/tally"
+                  ><svg
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    /></svg
+                  >View on GitHub</a
+                >
               </div>
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/overview-dark.png"
-                />
-                <img
-                  src="assets/overview-light.png"
-                  width="2160"
-                  height="1729"
-                  alt="Tally's Overview: CPU, memory, GPU, disk, network, battery, temperature, fans and devices, with memory and power broken down by app"
-                />
-              </picture>
+              <div class="brew">
+                <code>brew install --cask dheerajkoppu/tap/tally</code>
+                <button
+                  class="brew-copy"
+                  type="button"
+                  aria-label="Copy the Homebrew command"
+                >
+                  <svg
+                    class="copy"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
+                    <path
+                      d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5"
+                    />
+                  </svg>
+                  <svg
+                    class="check"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m3.5 8.5 3 3 6-7" />
+                  </svg>
+                </button>
+              </div>
+              <p class="note">macOS 15 or later, Apple silicon and Intel</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="facts">
-        <div class="container">
-          <p>One afternoon on the Mac Tally was built on</p>
-          <ul>
+          <div class="shot">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/overview-dark.png"
+              />
+              <img
+                src="assets/overview-light.png"
+                width="2160"
+                height="1729"
+                alt="Tally's Overview: CPU, memory, GPU, disk, network, battery, temperature, fans and devices, with memory and power broken down by app"
+              />
+            </picture>
+          </div>
+          <ul class="facts">
             <li><strong>2,147</strong><span>processes running</span></li>
             <li><strong>79</strong><span>apps in Tally</span></li>
             <li><strong>0.45%</strong><span>CPU for Tally itself</span></li>
           </ul>
+          <p class="note">One afternoon on the Mac Tally was built on</p>
         </div>
       </section>
-
-      <section class="benefit" id="features">
+      <section class="section" id="features">
         <div class="container benefit-grid">
-          <div class="benefit-media reveal">
-            <div class="frame">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/memory-dark.png"
-                />
-                <img
-                  src="assets/memory-light.png"
-                  width="1240"
-                  height="1621"
-                  alt="Tally's Memory tab: memory in use over time and a list of apps ranked by memory, each with its process count"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="reveal">
+          <div class="benefit-text">
             <h2>One row per app</h2>
             <p class="lead">
               Chrome's renderers, your editor's language servers and every GPU
               helper show up under the app that started them, with a single
               number for each.
             </p>
-            <ul class="bullets">
+            <ul class="points">
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3.75" y="3.75" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="13.75" y="3.75" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="3.75" y="13.75" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="13.75" y="13.75" width="6.5" height="6.5" rx="1.5" />
-                </svg>
-                <div>
-                  <h3>Helpers included</h3>
-                  <p>
-                    Renderers, plugins and background helpers count toward their
-                    app instead of cluttering the list.
-                  </p>
-                </div>
+                <h3>Helpers included</h3>
+                <p>
+                  Renderers, plugins and background helpers count toward their
+                  app instead of cluttering the list.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3.75 20.25h16.5M6.75 16.5v-4.5M11.25 16.5V7.5M15.75 16.5v-6M20.25 16.5V4.5"
-                  />
-                </svg>
-                <div>
-                  <h3>CPU, memory, power, disk, network</h3>
-                  <p>
-                    Each tab ranks the apps behind its number, and any app opens
-                    to show its processes.
-                  </p>
-                </div>
+                <h3>CPU, memory, power, disk, network</h3>
+                <p>
+                  Each tab ranks the apps behind its number, and any app opens
+                  to show its processes.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="8.25" />
-                  <path d="M12 7.5V12l3 2" />
-                </svg>
-                <div>
-                  <h3>A month of history</h3>
-                  <p>
-                    Scroll back up to 30 days to see what ran while you were
-                    away. It's kept in one local file until you clear it.
-                  </p>
-                </div>
+                <h3>A month of history</h3>
+                <p>
+                  Scroll back up to 30 days to see what ran while you were away.
+                  It's kept in one local file until you clear it.
+                </p>
               </li>
             </ul>
           </div>
+          <div class="shot">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/memory-dark.png"
+              />
+              <img
+                loading="lazy"
+                src="assets/memory-light.png"
+                width="1240"
+                height="1621"
+                alt="Tally's Memory tab: memory in use over time and a list of apps ranked by memory, each with its process count"
+              />
+            </picture>
+          </div>
         </div>
       </section>
-
-      <section class="benefit flip">
+      <section class="section">
         <div class="container benefit-grid">
-          <div class="benefit-media reveal">
-            <div class="frame narrow">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/menu-bar-dark.png"
-                />
-                <img
-                  src="assets/menu-bar-light.png"
-                  width="760"
-                  height="1215"
-                  alt="The Tally menu bar panel: CPU, memory, network, disk, GPU, battery, temperature and fans as small cards, and the busiest apps"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="reveal">
+          <div class="benefit-text">
             <h2>Right there in your menu bar</h2>
             <p class="lead">
               Glance up for a reading, or click for every metric and the apps
               working hardest right now.
             </p>
-            <ul class="bullets">
+            <ul class="points">
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="4.5" width="18" height="15" rx="2.25" />
-                  <path d="M3 9h18M14.25 6.75h3.75" />
-                </svg>
-                <div>
-                  <h3>Shown your way</h3>
-                  <p>
-                    A symbol, a live number, a small chart, or a few readings
-                    stacked on top of each other.
-                  </p>
-                </div>
+                <h3>Shown your way</h3>
+                <p>
+                  A symbol, a live number, a small chart, or a few readings
+                  stacked on top of each other.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M14.86 17.08a24 24 0 0 0 5.45-1.31 8.97 8.97 0 0 1-2.31-6.02V9a6 6 0 0 0-12 0v.75a8.97 8.97 0 0 1-2.31 6.02 24 24 0 0 0 5.45 1.31m5.72 0a24.3 24.3 0 0 1-5.72 0m5.72 0a3 3 0 1 1-5.72 0"
-                  />
-                </svg>
-                <div>
-                  <h3>Alerts for runaway apps</h3>
-                  <p>
-                    A notification when something pins the CPU, leaks memory, or
-                    won't stop writing to disk.
-                  </p>
-                </div>
+                <h3>Alerts for runaway apps</h3>
+                <p>
+                  A notification when something pins the CPU, leaks memory, or
+                  won't stop writing to disk.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 9v3.75m-9.3 3.38c-.87 1.5.22 3.37 1.95 3.37h14.7c1.73 0 2.81-1.87 1.95-3.37L13.95 3.38c-.87-1.5-3.03-1.5-3.9 0zM12 15.75h.01"
-                  />
-                </svg>
-                <div>
-                  <h3>A heads-up under load</h3>
-                  <p>
-                    The menu bar item turns into a warning symbol while memory,
-                    CPU or heat runs high.
-                  </p>
-                </div>
+                <h3>A heads-up under load</h3>
+                <p>
+                  The menu bar item turns into a warning symbol while memory,
+                  CPU or heat runs high.
+                </p>
               </li>
             </ul>
           </div>
+          <div class="shot narrow">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/menu-bar-dark.png"
+              />
+              <img
+                loading="lazy"
+                src="assets/menu-bar-light.png"
+                width="760"
+                height="1215"
+                alt="The Tally menu bar panel: CPU, memory, network, disk, GPU, battery, temperature and fans as small cards, and the busiest apps"
+              />
+            </picture>
+          </div>
         </div>
       </section>
-
-      <section class="benefit">
+      <section class="section">
         <div class="container benefit-grid">
-          <div class="benefit-media reveal">
-            <div class="frame">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/network-dark.png"
-                />
-                <img
-                  src="assets/network-light.png"
-                  width="1240"
-                  height="1920"
-                  alt="Tally's Network tab: download speed over time, upload, weekly total, and Ethernet and Wi-Fi listed separately with their speeds and link rates"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="reveal">
+          <div class="benefit-text">
             <h2>Ethernet and Wi‑Fi, side by side</h2>
             <p class="lead">
               Plugged in and on Wi‑Fi at the same time? Each connection gets its
               own row, so you can see which one is doing the work.
             </p>
-            <ul class="bullets">
+            <ul class="points">
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M7.5 7.5 12 3l4.5 4.5M12 3v12M16.5 16.5 12 21l-4.5-4.5"
-                  />
-                </svg>
-                <div>
-                  <h3>Speeds per connection</h3>
-                  <p>
-                    Download and upload for every active connection, with the
-                    one macOS is using marked.
-                  </p>
-                </div>
+                <h3>Speeds per connection</h3>
+                <p>
+                  Download and upload for every active connection, with the one
+                  macOS is using marked.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M8.29 15.71a5.25 5.25 0 0 1 7.42 0M5.11 12.53a9.75 9.75 0 0 1 13.78 0M1.93 9.35a14.25 14.25 0 0 1 20.14 0M12.53 18.47a.75.75 0 1 1-1.06 0 .75.75 0 0 1 1.06 0z"
-                  />
-                </svg>
-                <div>
-                  <h3>Link speed</h3>
-                  <p>
-                    The rate each connection negotiated, like 1 Gb/s over a
-                    cable or 325 Mb/s over the air.
-                  </p>
-                </div>
+                <h3>Link speed</h3>
+                <p>
+                  The rate each connection negotiated, like 1 Gb/s over a cable
+                  or 325 Mb/s over the air.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M6.75 3v2.25M17.25 3v2.25M3.75 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h12a2.25 2.25 0 0 1 2.25 2.25v11.25A2.25 2.25 0 0 1 18 21H6a2.25 2.25 0 0 1-2.25-2.25zM3.75 10.5h16.5"
-                  />
-                </svg>
-                <div>
-                  <h3>Running totals</h3>
-                  <p>
-                    How much you've moved today, this week and over the last 30
-                    days.
-                  </p>
-                </div>
+                <h3>Running totals</h3>
+                <p>
+                  How much you've moved today, this week and over the last 30
+                  days.
+                </p>
               </li>
             </ul>
           </div>
+          <div class="shot">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/network-dark.png"
+              />
+              <img
+                loading="lazy"
+                src="assets/network-light.png"
+                width="1240"
+                height="1920"
+                alt="Tally's Network tab: download speed over time, upload, weekly total, and Ethernet and Wi-Fi listed separately with their speeds and link rates"
+              />
+            </picture>
+          </div>
         </div>
       </section>
-
-      <section class="benefit flip">
+      <section class="section">
         <div class="container benefit-grid">
-          <div class="benefit-media reveal">
-            <div class="frame">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/sensors-dark.png"
-                />
-                <img
-                  src="assets/sensors-light.png"
-                  width="1240"
-                  height="1365"
-                  alt="Tally's Sensors tab: CPU and GPU temperature with their recent history, every temperature sensor with a meter, and the batteries of connected devices"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="reveal">
+          <div class="benefit-text">
             <h2>Every temperature, and the fans</h2>
             <p class="lead">
               One tab for how warm your Mac is running: the chip, the SSD, the
               battery and the rest, with the fans right beside them.
             </p>
-            <ul class="bullets">
+            <ul class="points">
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M14.25 14.46V4.5a2.25 2.25 0 1 0-4.5 0v9.96a4.13 4.13 0 1 0 4.5 0zM12 9v7.5"
-                  />
-                </svg>
-                <div>
-                  <h3>All the sensors</h3>
-                  <p>
-                    CPU and GPU with their recent history, then every other
-                    reading your Mac reports, each on its own meter.
-                  </p>
-                </div>
+                <h3>All the sensors</h3>
+                <p>
+                  CPU and GPU with their recent history, then every other
+                  reading your Mac reports, each on its own meter.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="2.25" />
-                  <path
-                    d="M12 9.75c0-3 1.5-5.25 3.75-5.25 1.5 0 2.25 1.5 1.5 3-.75 1.5-3 2.25-5.25 2.25zM14.25 12c3 0 5.25 1.5 5.25 3.75 0 1.5-1.5 2.25-3 1.5-1.5-.75-2.25-3-2.25-5.25zM12 14.25c0 3-1.5 5.25-3.75 5.25-1.5 0-2.25-1.5-1.5-3 .75-1.5 3-2.25 5.25-2.25zM9.75 12c-3 0-5.25-1.5-5.25-3.75 0-1.5 1.5-2.25 3-1.5 1.5.75 2.25 3 2.25 5.25z"
-                  />
-                </svg>
-                <div>
-                  <h3>Fan control in place</h3>
-                  <p>
-                    Leave the fans to macOS, pick a preset, or hold a speed
-                    yourself, on the same tab as the temperatures.
-                  </p>
-                </div>
+                <h3>Fan control in place</h3>
+                <p>
+                  Leave the fans to macOS, pick a preset, or hold a speed
+                  yourself, on the same tab as the temperatures.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="6" y="3" width="12" height="18" rx="6" />
-                  <path d="M12 7v3" />
-                </svg>
-                <div>
-                  <h3>Accessory batteries</h3>
-                  <p>
-                    Charge levels for connected Bluetooth headphones, mice and
-                    keyboards.
-                  </p>
-                </div>
+                <h3>Accessory batteries</h3>
+                <p>
+                  Charge levels for connected Bluetooth headphones, mice and
+                  keyboards.
+                </p>
               </li>
             </ul>
           </div>
+          <div class="shot">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/sensors-dark.png"
+              />
+              <img
+                loading="lazy"
+                src="assets/sensors-light.png"
+                width="1240"
+                height="1365"
+                alt="Tally's Sensors tab: CPU and GPU temperature with their recent history, every temperature sensor with a meter, and the batteries of connected devices"
+              />
+            </picture>
+          </div>
         </div>
       </section>
-
-      <section class="benefit">
+      <section class="section">
         <div class="container benefit-grid">
-          <div class="benefit-media reveal">
-            <div class="frame">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="assets/projects-dark.png"
-                />
-                <img
-                  src="assets/projects-light.png"
-                  width="1240"
-                  height="404"
-                  alt="Tally's Projects tab: three local servers listed by project folder, with their ports and memory"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="reveal">
+          <div class="benefit-text">
             <h2>Find the dev server you forgot</h2>
             <p class="lead">
               Tally files local servers under the project folder they run from,
               along with the ports they're holding.
             </p>
-            <ul class="bullets">
+            <ul class="points">
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.06-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.38a1.5 1.5 0 0 1-1.06-.44z"
-                  />
-                </svg>
-                <div>
-                  <h3>Sorted by project</h3>
-                  <p>
-                    See which repo is sitting on port 5173 without reaching for
-                    lsof.
-                  </p>
-                </div>
+                <h3>Sorted by project</h3>
+                <p>
+                  See which repo is sitting on port 5173 without reaching for
+                  lsof.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M21.75 12a9.75 9.75 0 1 1-19.5 0 9.75 9.75 0 0 1 19.5 0zM12 7.5v4.5h3.75"
-                  />
-                </svg>
-                <div>
-                  <h3>Idle servers flagged</h3>
-                  <p>
-                    Servers that haven't handled anything in days are called out
-                    so they stop eating memory.
-                  </p>
-                </div>
+                <h3>Idle servers flagged</h3>
+                <p>
+                  Servers that haven't handled anything in days are called out
+                  so they stop eating memory.
+                </p>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9 12.75 11.25 15 15 9.75m-3-7.04A11.96 11.96 0 0 1 3.6 6 12 12 0 0 0 3 9.75c0 5.59 3.82 10.29 9 11.62 5.18-1.33 9-6.03 9-11.62 0-1.31-.21-2.57-.6-3.75h-.15c-3.2 0-6.1-1.25-8.25-3.29z"
-                  />
-                </svg>
-                <div>
-                  <h3>Stopped only when you say</h3>
-                  <p>
-                    One click stops a server, after you confirm. Tally never
-                    quits anything on its own.
-                  </p>
-                </div>
+                <h3>Stopped only when you say</h3>
+                <p>
+                  One click stops a server, after you confirm. Tally never quits
+                  anything on its own.
+                </p>
               </li>
             </ul>
           </div>
+          <div class="shot">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="assets/projects-dark.png"
+              />
+              <img
+                loading="lazy"
+                src="assets/projects-light.png"
+                width="1240"
+                height="404"
+                alt="Tally's Projects tab: three local servers listed by project folder, with their ports and memory"
+              />
+            </picture>
+          </div>
         </div>
       </section>
-
-      <section class="extras">
-        <div class="container reveal">
+      <section class="section">
+        <div class="container">
           <h2>Also in Tally</h2>
-          <ul class="bullets">
+          <ul class="columns">
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M21 10.5h.38c.62 0 1.12.5 1.12 1.13v2.25c0 .62-.5 1.12-1.12 1.12H21m-16.5 3.75h13.5A2.25 2.25 0 0 0 20.25 16.5v-9A2.25 2.25 0 0 0 18 5.25H4.5A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25zM6 9v6"
-                />
-              </svg>
-              <div>
-                <h3>Battery health</h3>
-                <p>
-                  The same maximum capacity System Settings reports, plus cycle
-                  count and live power draw.
-                </p>
-              </div>
+              <h3>Battery health</h3>
+              <p>
+                The same maximum capacity System Settings reports, plus cycle
+                count and live power draw.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="m8.25 12.5 2.5 2.5 5-5.5" />
-              </svg>
-              <div>
-                <h3>Matches Activity Monitor</h3>
-                <p>
-                  Memory used, app, wired, compressed and cached read the same
-                  as Apple's own figures.
-                </p>
-              </div>
+              <h3>Matches Activity Monitor</h3>
+              <p>
+                Memory used, app, wired, compressed and cached read the same as
+                Apple's own figures.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 3.75c-4.5 0-8.25 2.4-8.25 4.5v7.5c0 2.1 3.75 4.5 8.25 4.5s8.25-2.4 8.25-4.5v-7.5c0-2.1-3.75-4.5-8.25-4.5zM3.75 8.25c0 2.1 3.75 4.5 8.25 4.5s8.25-2.4 8.25-4.5"
-                />
-              </svg>
-              <div>
-                <h3>SSD health</h3>
-                <p>
-                  Rated life left on your drive, and everything written to and
-                  read from it since it was new.
-                </p>
-              </div>
+              <h3>SSD health</h3>
+              <p>
+                Rated life left on your drive, and everything written to and
+                read from it since it was new.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="m9 9 6 6m0-6-6 6" />
-              </svg>
-              <div>
-                <h3>Quit and force quit</h3>
-                <p>
-                  From any list of apps or processes, and never without your
-                  confirmation.
-                </p>
-              </div>
+              <h3>Quit and force quit</h3>
+              <p>
+                From any list of apps or processes, and never without your
+                confirmation.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2.25 15.75 7.41 10.6a2.25 2.25 0 0 1 3.18 0l5.16 5.15m-1.5-1.5 1.41-1.41a2.25 2.25 0 0 1 3.18 0l2.91 2.91M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5zM14.25 8.25h.01"
-                />
-              </svg>
-              <div>
-                <h3>Snapshots</h3>
-                <p>
-                  Save or copy an image of your stats or the whole dashboard, in
-                  light or dark.
-                </p>
-              </div>
+              <h3>Snapshots</h3>
+              <p>
+                Save or copy an image of your stats or the whole dashboard, in
+                light or dark.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M9.81 15.9 9 18.75l-.81-2.85a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.85-.81a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.81 2.85a4.5 4.5 0 0 0 3.09 3.09l2.85.81-2.85.81a4.5 4.5 0 0 0-3.09 3.09zM18.26 8.72 18 9.75l-.26-1.03a3.38 3.38 0 0 0-2.46-2.46L14.25 6l1.03-.26a3.38 3.38 0 0 0 2.46-2.46L18 2.25l.26 1.03a3.38 3.38 0 0 0 2.46 2.46l1.03.26-1.03.26a3.38 3.38 0 0 0-2.46 2.46z"
-                />
-              </svg>
-              <div>
-                <h3>Tally Wrapped</h3>
-                <p>
-                  Each December, your Mac's year in one image: the hours it was
-                  awake, the apps that worked it hardest and a few highlights.
-                </p>
-              </div>
+              <h3>Tally Wrapped</h3>
+              <p>
+                Each December, your Mac's year in one image: the hours it was
+                awake, the apps that worked it hardest and a few highlights.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 3v18M12 3a9 9 0 0 1 0 18" />
-              </svg>
-              <div>
-                <h3>Feels like macOS</h3>
-                <p>
-                  Light and dark mode, full keyboard and VoiceOver support, and
-                  Reduce Motion respected.
-                </p>
-              </div>
+              <h3>Feels like macOS</h3>
+              <p>
+                Light and dark mode, full keyboard and VoiceOver support, and
+                Reduce Motion respected.
+              </p>
             </li>
           </ul>
         </div>
       </section>
-
-      <section class="privacy" id="privacy">
-        <div class="container reveal">
+      <section class="section" id="privacy">
+        <div class="container">
           <h2>Nothing leaves your Mac</h2>
           <p class="lead">
             A system monitor sees a lot. Tally doesn't have a server to send any
             of it to.
           </p>
-          <ul class="bullets">
+          <ul class="columns">
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18M4 4l16 16"
-                />
-              </svg>
-              <div>
-                <h3>Online only when you ask</h3>
-                <p>
-                  No license server, no crash reporter, no background pings.
-                  Tally only reaches GitHub when you choose Check for Updates.
-                </p>
-              </div>
+              <h3>Online only when you ask</h3>
+              <p>
+                No license server, no crash reporter, no background pings. Tally
+                only reaches GitHub when you choose Check for Updates.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25z"
-                />
-              </svg>
-              <div>
-                <h3>No account, no analytics</h3>
-                <p>
-                  There's nothing to sign up for, and no record of what you run
-                  is kept anywhere but your Mac.
-                </p>
-              </div>
+              <h3>No account, no analytics</h3>
+              <p>
+                There's nothing to sign up for, and no record of what you run is
+                kept anywhere but your Mac.
+              </p>
             </li>
             <li>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
-                />
-              </svg>
-              <div>
-                <h3>Open source</h3>
-                <p>
-                  Every line is on GitHub under the MIT license, so anyone can
-                  check these promises.
-                </p>
-              </div>
+              <h3>Open source</h3>
+              <p>
+                Every line is on GitHub under the MIT license, so anyone can
+                check these promises.
+              </p>
             </li>
           </ul>
         </div>
       </section>
-
-      <section class="faq" id="faq">
+      <section class="section" id="faq">
         <div class="container faq-grid">
-          <div class="faq-intro reveal">
-            <p class="label">FAQ</p>
+          <div class="faq-intro">
             <h2>Questions, answered</h2>
-            <p>
+            <p class="lead">
               Something else?
               <a href="https://github.com/dheerajkoppu/tally/issues"
                 >Open an issue on GitHub</a
               >.
             </p>
           </div>
-          <div class="faq-list reveal">
+          <div class="faq-list">
             <details>
               <summary>Is Tally really free?</summary>
               <div class="answer">
@@ -1774,88 +1128,87 @@
           </div>
         </div>
       </section>
-
-      <section class="cta">
+      <section class="section cta">
         <div class="container">
-          <div class="cta-panel reveal">
-            <img src="assets/icon-256.png" alt="" width="88" height="88" />
-            <h2>Get Tally for your Mac</h2>
-            <p>
-              Free for everyone, with nothing to sign up for. It takes about a
-              minute to install.
-            </p>
-            <div class="store-buttons">
-              <a
-                class="store-button primary"
-                href="https://github.com/dheerajkoppu/tally/releases/latest/download/Tally.zip"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M16.37 12.64c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.47-.03-.01-2.3-.88-2.33-3.52zM14.2 6.19c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.07 1.96-.49 2.56-1.21z"
-                  />
-                </svg>
-                <span
-                  ><small>Free download</small
-                  ><strong>Download for Mac</strong></span
-                >
-              </a>
-              <a
-                class="store-button dark"
-                href="https://github.com/dheerajkoppu/tally"
-              >
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                  />
-                </svg>
-                <span
-                  ><small>Star it</small><strong>View on GitHub</strong></span
-                >
-              </a>
+          <div class="intro">
+            <div>
+              <h2>Get Tally for your Mac</h2>
+              <p class="lead">
+                Free for everyone, with nothing to sign up for. It takes about a
+                minute to install.
+              </p>
             </div>
-            <div class="brew">
-              <span class="brew-label">Homebrew</span>
-              <code>brew install --cask dheerajkoppu/tap/tally</code>
-              <button
-                class="brew-copy"
-                type="button"
-                aria-label="Copy the Homebrew command"
-              >
-                <svg
-                  class="copy"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+            <div class="get">
+              <div class="store-buttons">
+                <a
+                  class="button primary large"
+                  href="https://github.com/dheerajkoppu/tally/releases/latest/download/Tally.zip"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16.37 12.64c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.47-.03-.01-2.3-.88-2.33-3.52zM14.2 6.19c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.07 1.96-.49 2.56-1.21z"
+                    /></svg
+                  >Download for Mac</a
                 >
-                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
-                  <path
-                    d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5"
-                  />
-                </svg>
-                <svg
-                  class="check"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+                <a
+                  class="button large"
+                  href="https://github.com/dheerajkoppu/tally"
+                  ><svg
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                    /></svg
+                  >View on GitHub</a
                 >
-                  <path d="m3.5 8.5 3 3 6-7" />
-                </svg>
-              </button>
+              </div>
+              <div class="brew">
+                <code>brew install --cask dheerajkoppu/tap/tally</code>
+                <button
+                  class="brew-copy"
+                  type="button"
+                  aria-label="Copy the Homebrew command"
+                >
+                  <svg
+                    class="copy"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
+                    <path
+                      d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5"
+                    />
+                  </svg>
+                  <svg
+                    class="check"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m3.5 8.5 3 3 6-7" />
+                  </svg>
+                </button>
+              </div>
+              <p class="note">8 MB, macOS 15 or later</p>
             </div>
-            <p class="hero-note">8 MB · macOS 15 or later</p>
           </div>
         </div>
       </section>
     </main>
-
     <footer>
       <div class="container">
         <div class="footer-grid">
@@ -1869,9 +1222,13 @@
               />Tally</a
             >
             <p>A free, open-source system monitor for Mac.</p>
+            <p>
+              Made by
+              <a href="https://github.com/dheerajkoppu">Dheeraj Koppu</a>.
+            </p>
           </div>
           <div>
-            <h4>Tally</h4>
+            <h2>Tally</h2>
             <ul>
               <li>
                 <a
@@ -1893,7 +1250,7 @@
             </ul>
           </div>
           <div>
-            <h4>Project</h4>
+            <h2>Project</h2>
             <ul>
               <li>
                 <a href="https://github.com/dheerajkoppu/tally">Source code</a>
@@ -1919,34 +1276,9 @@
             </ul>
           </div>
         </div>
-        <p class="footer-bottom">
-          Made by <a href="https://github.com/dheerajkoppu">Dheeraj Koppu</a>.
-        </p>
       </div>
     </footer>
-
     <script>
-      if ("IntersectionObserver" in window) {
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { rootMargin: "0px 0px -10% 0px" },
-        );
-        document.querySelectorAll(".reveal").forEach(function (element) {
-          observer.observe(element);
-        });
-      } else {
-        document.querySelectorAll(".reveal").forEach(function (element) {
-          element.classList.add("visible");
-        });
-      }
-
       document.querySelectorAll(".brew-copy").forEach(function (button) {
         if (!navigator.clipboard) {
           button.remove();
