@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `swift build` and `./scripts/build-app.sh debug` succeed
+- [ ] `swift test` and `./scripts/build-app.sh debug` succeed
 - [ ] Checked in light and dark mode
 - [ ] Works with the keyboard and VoiceOver
 - [ ] If sampling changed: CPU before and after, measured with a release build

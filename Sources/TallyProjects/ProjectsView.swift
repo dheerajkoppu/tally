@@ -22,7 +22,7 @@ public struct ProjectsView: View {
     public var body: some View {
         let now = Date()
         let visible = visibleProjects(now: now)
-        let idleServers = visible.filter { ProjectStatus.isIdleServer($0, now: now) }
+        let idleServers = visible.filter { $0.isIdleServer(now: now) }
         Card(padding: 6) {
             VStack(spacing: 0) {
                 if let result = stopTracker.result {

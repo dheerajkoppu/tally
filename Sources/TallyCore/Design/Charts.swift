@@ -198,106 +198,6 @@ public struct StackedBarSparkline: View, Equatable {
     }
 }
 
-/// Three faint horizontal lines at the top, the middle thirds and the bottom of a chart.
-private struct ChartGridLines: Shape {
-    var inset: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for index in 0..<4 {
-            let y = rect.minY + inset + (rect.height - inset * 2) * CGFloat(index) / 3
-            path.move(to: CGPoint(x: rect.minX, y: y))
-            path.addLine(to: CGPoint(x: rect.maxX, y: y))
-        }
-        return path
-    }
-}
-
-/// A line through evenly spaced fractions of the height, optionally closed along the bottom for a fill.
-private struct ChartLine: Shape, Equatable {
-    var fractions: [Double]
-    var inset: CGFloat
-    var closed: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard fractions.count > 1 else { return path }
-        let step = rect.width / CGFloat(fractions.count - 1)
-        func point(_ index: Int) -> CGPoint {
-            CGPoint(x: rect.minX + CGFloat(index) * step, y: rect.minY + inset + (rect.height - inset * 2) * (1 - fractions[index]))
-        }
-        if closed {
-            path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-            for index in fractions.indices { path.addLine(to: point(index)) }
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.closeSubpath()
-        } else {
-            path.move(to: point(0))
-            for index in fractions.indices.dropFirst() { path.addLine(to: point(index)) }
-        }
-        return path
-    }
-}
-
-/// A line with a gradient fill underneath, optionally over three faint grid lines.
-public struct AreaChart: View, Equatable {
-    private let fractions: [Double]
-    private let tint: Color
-    private let showsGrid: Bool
-    private let lineWidth: CGFloat
-    private let summary: String?
-
-    /// - Parameters:
-    ///   - maxValue: the value at the top edge; nil scales to 115% of the largest value.
-    ///   - minValue: the value at the bottom edge.
-    ///   - summary: what VoiceOver reads for the chart, such as "CPU, 12 percent, last 20 minutes"; nil hides it.
-    public init(_ values: [Double], tint: Color, maxValue: Double? = nil, minValue: Double = 0, showsGrid: Bool = true, lineWidth: CGFloat = 2, summary: String? = nil) {
-        let top = max(maxValue ?? ((values.max() ?? 1) * 1.15), minValue + 0.000_001)
-        self.fractions = values.map { quantizedFraction(($0 - minValue) / (top - minValue)) }
-        self.tint = tint
-        self.showsGrid = showsGrid
-        self.lineWidth = lineWidth
-        self.summary = summary
-    }
-
-    public var body: some View {
-        ZStack {
-            if showsGrid {
-                ChartGridLines(inset: lineWidth / 2)
-                    .stroke(Palette.line, lineWidth: 1)
-            }
-            if fractions.count > 1 {
-                ChartLine(fractions: fractions, inset: lineWidth / 2, closed: true)
-                    .fill(LinearGradient(colors: [tint.opacity(0.32), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-                ChartLine(fractions: fractions, inset: lineWidth / 2, closed: false)
-                    .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-            }
-        }
-        .chartAccessibility(summary)
-    }
-}
-
-/// One arc of a ring, from `start` to `end` (fractions of a turn clockwise from twelve o'clock),
-/// shortened by `gap` points so neighbouring arcs stay apart.
-private struct RingSegment: Shape {
-    var start: Double
-    var end: Double
-    var lineWidth: CGFloat
-    var gap: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let radius = min(rect.width, rect.height) / 2 - lineWidth / 2
-        guard radius > 0 else { return path }
-        let gapTurns = Double(gap / (2 * .pi * radius))
-        let from = start + gapTurns / 2
-        let to = end - gapTurns / 2
-        guard to > from else { return path }
-        path.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: radius, startAngle: .degrees(from * 360 - 90), endAngle: .degrees(to * 360 - 90), clockwise: false)
-        return path
-    }
-}
-
 /// A ring chart with a caption in the middle, as in "Memory by Type".
 public struct DonutChart: View, Equatable {
     public struct Slice: Identifiable, Equatable {
@@ -374,7 +274,7 @@ public struct DonutChart: View, Equatable {
                     .stroke(Palette.cardHighlight, lineWidth: lineWidth)
             }
             ForEach(arcs) { arc in
-                RingSegment(start: arc.start, end: arc.end, lineWidth: lineWidth, gap: gap)
+                GaugeArc(start: arc.start, end: arc.end, lineWidth: lineWidth, gap: gap)
                     .stroke(arc.color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
             }
             VStack(spacing: 1) {

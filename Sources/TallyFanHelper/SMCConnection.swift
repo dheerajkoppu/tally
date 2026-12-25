@@ -63,7 +63,6 @@ final class SMCConnection {
     private enum Command: UInt8 {
         case readKey = 5
         case writeKey = 6
-        case keyAtIndex = 8
         case keyInfo = 9
     }
 
@@ -143,17 +142,6 @@ final class SMCConnection {
         }
         let (status, output) = call(&input)
         guard status == kIOReturnSuccess, output.result == 0 else { throw WriteError.rejected(name, status, output.result) }
-    }
-
-    var keyCount: Int { value("#KEY").map { Int($0) } ?? 0 }
-
-    func key(at index: Int) -> String? {
-        var input = SMCParameters()
-        input.command = Command.keyAtIndex.rawValue
-        input.data32 = UInt32(index)
-        let (status, output) = call(&input)
-        guard status == kIOReturnSuccess, output.result == 0 else { return nil }
-        return Self.name(output.key)
     }
 }
 

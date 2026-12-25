@@ -1,4 +1,5 @@
 import Foundation
+import TallyCore
 
 /// The Maximum Capacity figure System Settings shows. macOS works it out with its own battery model, a few percent
 /// away from the raw capacity ratio, so it is asked for once every few hours on a background queue and reused.
@@ -33,37 +34,8 @@ final class BatteryHealthReader {
         lock.unlock()
     }
 
-    /// Runs system_profiler with its output going to a temporary file, so a stuck helper can never block a pipe read.
     private static func readSystemFigure() -> Double? {
-        let outputURL = FileManager.default.temporaryDirectory.appendingPathComponent("tally-power-\(UUID().uuidString).json")
-        guard FileManager.default.createFile(atPath: outputURL.path, contents: nil),
-              let output = try? FileHandle(forWritingTo: outputURL) else { return nil }
-        defer {
-            try? output.close()
-            try? FileManager.default.removeItem(at: outputURL)
-        }
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
-        process.arguments = ["SPPowerDataType", "-json"]
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
-        process.qualityOfService = .background
-        let finished = DispatchSemaphore(value: 0)
-        process.terminationHandler = { _ in finished.signal() }
-        do {
-            try process.run()
-        } catch {
-            return nil
-        }
-        if finished.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            _ = finished.wait(timeout: .now() + 2)
-            return nil
-        }
-        guard process.terminationStatus == 0, let data = try? Data(contentsOf: outputURL) else { return nil }
-        return parse(data)
+        CommandRunner.run("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"], timeout: timeout).flatMap { parse(Data($0.utf8)) }
     }
 
     static func parse(_ data: Data) -> Double? {

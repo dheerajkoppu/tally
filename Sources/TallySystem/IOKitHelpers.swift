@@ -52,12 +52,6 @@ enum IORegistry {
         return nil
     }
 
-    static func parent(of entry: io_registry_entry_t) -> io_registry_entry_t? {
-        var parent: io_registry_entry_t = 0
-        guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS, parent != 0 else { return nil }
-        return parent
-    }
-
     static func entryID(_ entry: io_registry_entry_t) -> UInt64 {
         var identifier: UInt64 = 0
         IORegistryEntryGetRegistryEntryID(entry, &identifier)

@@ -8,7 +8,7 @@ import TallyCore
 /// so it stays well under a millisecond and the file is written about once a minute. Queries read the file and add
 /// the minutes still in memory. Whole-Mac figures and per-app figures keep their own clocks, because in the
 /// background the engine samples apps less often than the Mac.
-public final class HistoryStore: HistoryProviding, SystemHistoryRecording {
+public final class HistoryStore: HistoryProviding {
     /// The longest gap between two records integrated as continuous sampling; longer gaps (sleep, pauses) are capped.
     /// Covers the slowest background cadence (15 s, doubled in Low Power Mode) with room to spare.
     static let maximumInterval: TimeInterval = 60

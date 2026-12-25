@@ -156,7 +156,7 @@ struct DashboardImageView: View {
         let timeValue: String
         if battery.isPluggedIn && !battery.isCharging {
             timeLabel = "Status"
-            timeValue = battery.isDrainingOnAdapter ? "Draining" : (battery.percent >= 99 ? "Charged" : "Not Charging")
+            timeValue = battery.isDrainingOnAdapter ? "Draining" : (battery.percent >= 99.5 ? "Charged" : "Not Charging")
         } else {
             timeLabel = battery.isCharging ? "Until Full" : "Remaining"
             timeValue = battery.timeRemainingMinutes.map { Format.duration(minutes: $0) } ?? "Estimating"

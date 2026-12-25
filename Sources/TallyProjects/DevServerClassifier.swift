@@ -76,8 +76,6 @@ enum DevServerClassifier {
         return false
     }
 
-    static func isShell(_ name: String) -> Bool { shells.contains(name) }
-
     static func isTerminalBoundary(_ name: String) -> Bool { shells.contains(name) || terminals.contains(name) }
 
     /// Editors, agents and apps that start helpers of their own.

@@ -59,7 +59,7 @@ struct ProjectsPanel: View {
         let memory = projects.reduce(UInt64(0)) { $0 + $1.memoryBytes }
         let ports = Set(projects.flatMap(\.ports)).count
         let now = Date()
-        let idle = projects.filter { Self.isIdleServer($0, now: now) }
+        let idle = projects.filter { $0.isIdleServer(now: now) }
         return PanelCard {
             PanelMetricHeader {
                 PanelFigure(Figure("\(projects.count)", projects.count == 1 ? "project" : "projects"), size: 29)
@@ -97,29 +97,6 @@ struct ProjectsPanel: View {
                 .help("Show every project in Tally")
             }
         }
-    }
-
-    /// The Projects tab's rule: a server with ports whose processes are all quiet, for half an hour or since a day ago,
-    /// so the panel never offers to stop a server that was in use a few minutes ago.
-    private static let idleServerQuiet: TimeInterval = 30 * 60
-
-    private static func isIdleServer(_ project: Project, now: Date) -> Bool {
-        guard !project.ports.isEmpty, !project.processes.isEmpty else { return false }
-        var allBarelyUsed = true
-        var latestActivity: Date?
-        for process in project.processes {
-            switch process.activity {
-            case .working: return false
-            case .barelyUsed: break
-            case .idle: allBarelyUsed = false
-            }
-            if let date = process.lastActiveDate ?? process.startDate {
-                latestActivity = max(latestActivity ?? date, date)
-            }
-        }
-        guard !allBarelyUsed else { return true }
-        guard let latestActivity else { return false }
-        return now.timeIntervalSince(latestActivity) >= idleServerQuiet
     }
 
     private var emptyState: some View {
@@ -216,18 +193,15 @@ private struct ProjectRow: View {
         .fixedSize()
     }
 
-    /// "idle 45 min" when every process in the project has been quiet.
+    /// "idle 45 min", once every process has been quiet for a while.
     private var idleText: String? {
-        guard !project.isWorking else { return nil }
-        let since = project.processes.compactMap { process -> Date? in
-            switch process.activity {
-            case .working: nil
-            case .idle(let since): since
-            case .barelyUsed(let upSince): upSince
-            }
-        }.min()
-        guard let since else { return nil }
-        return "idle \(Format.span(Date().timeIntervalSince(since)))"
+        let since: Date
+        switch project.activity {
+        case .working: return nil
+        case .idle(let date), .barelyUsed(let date): since = date
+        }
+        let quiet = Date().timeIntervalSince(since)
+        return quiet >= 10 * 60 ? "idle \(Format.span(quiet))" : nil
     }
 }
 
@@ -239,10 +213,6 @@ private struct IdleBanner: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var processCount: Int {
-        idle.reduce(0) { $0 + $1.processes.count }
-    }
-
     var body: some View {
         let memory = idle.reduce(UInt64(0)) { $0 + $1.memoryBytes }
         VStack(alignment: .leading, spacing: 8) {
@@ -251,7 +221,7 @@ private struct IdleBanner: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Palette.caution)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(processCount == 1 ? "1 dev server is idle" : "\(processCount) dev servers are idle")
+                    Text(idle.count == 1 ? "1 dev server is idle" : "\(idle.count) dev servers are idle")
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                     Text(verbatim: "\(Format.memory(memory).text) could be freed")

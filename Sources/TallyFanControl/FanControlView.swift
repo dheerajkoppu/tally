@@ -313,7 +313,6 @@ private struct HelperCard: View {
             HStack(spacing: 8) {
                 Button(action, action: perform)
                     .buttonStyle(SoftButtonStyle(tint: Color.accentColor, prominent: true))
-                    .keyboardShortcut(.defaultAction)
                     .disabled(isWorking)
                     .help("Asks for your administrator password once")
                 if isWorking {

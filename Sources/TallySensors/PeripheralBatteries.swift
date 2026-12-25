@@ -184,37 +184,9 @@ final class PeripheralBatteries {
         }
     }
 
-    /// Runs system_profiler with its output going to a temporary file, so a stuck helper can never block a pipe read.
     private static func runSystemProfiler() -> Data? {
-        let outputURL = FileManager.default.temporaryDirectory.appendingPathComponent("tally-bluetooth-\(UUID().uuidString).json")
-        guard FileManager.default.createFile(atPath: outputURL.path, contents: nil),
-              let output = try? FileHandle(forWritingTo: outputURL) else { return nil }
-        defer {
-            try? output.close()
-            try? FileManager.default.removeItem(at: outputURL)
-        }
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
-        process.arguments = ["SPBluetoothDataType", "-json", "-timeout", String(Int(profilerTimeout))]
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
-        process.qualityOfService = .utility
-        let finished = DispatchSemaphore(value: 0)
-        process.terminationHandler = { _ in finished.signal() }
-        do {
-            try process.run()
-        } catch {
-            return nil
-        }
-        if finished.wait(timeout: .now() + profilerTimeout + 5) == .timedOut {
-            process.terminate()
-            _ = finished.wait(timeout: .now() + 2)
-            return nil
-        }
-        guard process.terminationStatus == 0 else { return nil }
-        return try? Data(contentsOf: outputURL)
+        let arguments = ["SPBluetoothDataType", "-json", "-timeout", String(Int(profilerTimeout))]
+        return CommandRunner.run("/usr/sbin/system_profiler", arguments, timeout: profilerTimeout + 5).map { Data($0.utf8) }
     }
 
     static func parseProfiler(_ data: Data) -> (devices: [PeripheralCandidate], namesByAddress: [String: String]) {

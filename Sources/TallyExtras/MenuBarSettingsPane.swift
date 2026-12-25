@@ -14,14 +14,7 @@ extension MenuBarMetric {
     }
 
     var tint: Color {
-        switch self {
-        case .cpu: Palette.accent
-        case .memory: Palette.accent
-        case .gpu: Palette.accent
-        case .network: Palette.accent
-        case .temperature: Palette.red
-        case .battery: Palette.accent
-        }
+        self == .temperature ? Palette.red : Palette.accent
     }
 
     /// The short figure shown in the menu bar: "24%", "12.3 GB", "63°", "21 kB/s".

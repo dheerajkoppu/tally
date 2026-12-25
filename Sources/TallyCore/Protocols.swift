@@ -24,6 +24,8 @@ public protocol SensorSampling: AnyObject {
 public protocol HistoryProviding: AnyObject {
     /// Called on every engine tick. Implementations aggregate in memory and write about once a minute.
     func record(snapshot: SystemSnapshot, apps: [AppUsage])
+    /// Whole-Mac figures only, between the less frequent per-app samples.
+    func recordSystem(snapshot: SystemSnapshot)
     /// Evenly bucketed points for a chart. Safe to call from any thread.
     func series(_ metric: HistoryMetric, range: HistoryRange, buckets: Int) -> [HistoryPoint]
     /// The apps that used the most of a metric over a range. Safe to call from any thread.

@@ -3,8 +3,8 @@ import Foundation
 
 /// Runs a short-lived system tool and captures its output, killing it if it overruns.
 /// The tool runs at the caller's QoS, so a background caller keeps it on the efficiency cores.
-enum CommandRunner {
-    static func run(_ path: String, _ arguments: [String], timeout: TimeInterval) -> String? {
+public enum CommandRunner {
+    public static func run(_ path: String, _ arguments: [String], timeout: TimeInterval) -> String? {
         var descriptors: [Int32] = [-1, -1]
         guard pipe(&descriptors) == 0 else { return nil }
         let readEnd = descriptors[0]

@@ -21,30 +21,32 @@ public struct Figure: Hashable, Sendable {
 public enum Format {
     private static let kilo: Double = 1000
     private static let kibi: Double = 1024
+    /// From here on a whole-number figure rounds up to 1000, so it moves to the next unit.
+    private static let nextUnit: Double = 0.9995
 
     /// RAM sizes: "53.88 GB", "458 MB", "0 MB".
     public static func memory(_ bytes: UInt64) -> Figure {
         let value = Double(bytes)
         let gib = value / (kibi * kibi * kibi)
-        if gib >= 1 { return Figure(String(format: "%.2f", gib), "GB") }
+        if gib >= 1023.5 / kibi { return Figure(String(format: "%.2f", gib), "GB") }
         return Figure(String(format: "%.0f", value / (kibi * kibi)), "MB")
     }
 
     /// RAM in use for the menu bar, with one decimal: "12.3 GB".
     public static func shortMemory(_ bytes: UInt64) -> Figure {
         let gib = Double(bytes) / (kibi * kibi * kibi)
-        return gib >= 1 ? Figure(String(format: "%.1f", gib), "GB") : memory(bytes)
+        return gib >= 1023.5 / kibi ? Figure(String(format: "%.1f", gib), "GB") : memory(bytes)
     }
 
-    /// Storage sizes: "479.72 GB", "1.2 TB", "458 MB".
+    /// Storage sizes: "479.72 GB", "1.99 TB", "458 MB".
     public static func storage(_ bytes: UInt64) -> Figure {
         let value = Double(bytes)
         let tb = value / (kilo * kilo * kilo * kilo)
-        if tb >= 10 { return Figure(String(format: "%.1f", tb), "TB") }
+        if tb >= 1 { return Figure(String(format: "%.2f", tb), "TB") }
         let gb = value / (kilo * kilo * kilo)
-        if gb >= 1 { return Figure(String(format: "%.2f", gb), "GB") }
+        if gb >= nextUnit { return Figure(String(format: "%.2f", gb), "GB") }
         let mb = value / (kilo * kilo)
-        if mb >= 1 { return Figure(String(format: "%.0f", mb), "MB") }
+        if mb >= nextUnit { return Figure(String(format: "%.0f", mb), "MB") }
         return Figure(String(format: "%.0f", value / kilo), "kB")
     }
 
@@ -52,12 +54,12 @@ public enum Format {
     public static func total(_ bytes: UInt64) -> Figure {
         let value = Double(bytes)
         let tb = value / (kilo * kilo * kilo * kilo)
-        if tb >= 1 { return Figure(String(format: "%.1f", tb), "TB") }
+        if tb >= nextUnit { return Figure(String(format: "%.1f", tb), "TB") }
         let gb = value / (kilo * kilo * kilo)
         if gb >= 100 { return Figure(String(format: "%.0f", gb), "GB") }
-        if gb >= 1 { return Figure(String(format: "%.1f", gb), "GB") }
+        if gb >= nextUnit { return Figure(String(format: "%.1f", gb), "GB") }
         let mb = value / (kilo * kilo)
-        if mb >= 1 { return Figure(String(format: "%.0f", mb), "MB") }
+        if mb >= nextUnit { return Figure(String(format: "%.0f", mb), "MB") }
         return Figure(String(format: "%.0f", value / kilo), "kB")
     }
 
@@ -65,9 +67,9 @@ public enum Format {
     public static func rate(_ bytesPerSecond: Double) -> Figure {
         let value = max(0, bytesPerSecond)
         let gb = value / (kilo * kilo * kilo)
-        if gb >= 1 { return Figure(String(format: "%.1f", gb), "GB/s") }
+        if gb >= nextUnit { return Figure(String(format: "%.1f", gb), "GB/s") }
         let mb = value / (kilo * kilo)
-        if mb >= 1 { return Figure(String(format: "%.1f", mb), "MB/s") }
+        if mb >= nextUnit { return Figure(String(format: "%.1f", mb), "MB/s") }
         return Figure(String(format: "%.0f", value / kilo), "kB/s")
     }
 
@@ -85,7 +87,7 @@ public enum Format {
     /// Power: "1.7 W", "427 mW".
     public static func power(_ watts: Double) -> Figure {
         let safe = max(0, watts.isFinite ? watts : 0)
-        if safe < 1 { return Figure(String(format: "%.0f", safe * 1000), "mW") }
+        if safe < nextUnit { return Figure(String(format: "%.0f", safe * 1000), "mW") }
         return Figure(String(format: "%.1f", safe), "W")
     }
 
@@ -132,12 +134,16 @@ public enum Format {
         return Figure(String(format: "%.0f", value), "°")
     }
 
-    /// "3,460"
-    public static func integer(_ value: Double) -> String {
+    private static let integerFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value)) ?? String(Int(value))
+        return formatter
+    }()
+
+    /// "3,460"
+    public static func integer(_ value: Double) -> String {
+        integerFormatter.string(from: NSNumber(value: value)) ?? String(Int(value))
     }
 
     /// "96 processes", "1 process"

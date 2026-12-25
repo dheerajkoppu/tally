@@ -46,13 +46,18 @@ final class FanHelperLink: @unchecked Sendable {
         }
     }
 
-    /// Returns every fan to automatic and closes the connection, waiting at most about a second. For app termination.
+    /// Returns every fan to automatic and closes the connection. For quitting and sleep, so it waits at most a second
+    /// and a half; if requests are still stuck then, the helper restores the fans once the closed connection reaches it.
     func restoreAutomaticAndClose() {
-        queue.sync {
-            guard descriptor >= 0 else { return }
-            _ = exchange(["command": "setAllAuto"], timeout: 1)
-            closeConnection()
+        let finished = DispatchSemaphore(value: 0)
+        queue.async { [self] in
+            if descriptor >= 0 {
+                _ = exchange(["command": "setAllAuto"], timeout: 1)
+                closeConnection()
+            }
+            finished.signal()
         }
+        _ = finished.wait(timeout: .now() + 1.5)
     }
 
     private func exchange(_ request: [String: Any], timeout: Int) -> Result<HelperStatus, HelperFailure> {

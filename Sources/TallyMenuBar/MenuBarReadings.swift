@@ -110,7 +110,7 @@ struct StrainMonitor {
     private var busyCPUSince: Date?
 
     /// Call with every new snapshot, in order, so sustained CPU load is timed correctly.
-    mutating func evaluate(_ snapshot: SystemSnapshot) -> Strain? {
+    mutating func evaluate(_ snapshot: SystemSnapshot, unit: TemperatureUnit) -> Strain? {
         guard snapshot.date != .distantPast else { return nil }
         var reasons: [String] = []
         var level: StrainLevel = .warning
@@ -138,7 +138,7 @@ struct StrainMonitor {
         }
 
         if let celsius = snapshot.sensors.cpuTemperatureCelsius, celsius >= Self.hotCPUCelsius {
-            reasons.append("CPU temperature \(Format.temperature(celsius).text)C")
+            reasons.append("CPU temperature \(Format.temperature(celsius, unit: unit).text)\(unit == .celsius ? "C" : "F")")
             level = .critical
         }
 

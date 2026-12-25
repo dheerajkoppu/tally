@@ -216,7 +216,7 @@ struct WelcomeCanvas: View {
                     .opacity(swap)
             }
             WelcomeHeadlineLayout(reveal: nounReveal) {
-                Text(WelcomeHeadlineLayout.format(figure))
+                Text(Format.integer(Double(figure)))
                     .foregroundStyle(Palette.ink)
                 Text(noun)
                     .foregroundStyle(gather < WelcomeTiming.countDownStart + WelcomeTiming.countDownLength ? Palette.ink2 : Palette.accent)
@@ -309,18 +309,6 @@ struct WelcomeHeadlineLayout: Layout {
     var reveal: Double
     var spacing: CGFloat = 16
 
-    private static let formatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        return formatter
-    }()
-
-    /// "1,042", with one formatter for every frame.
-    static func format(_ value: Int) -> String {
-        formatter.string(from: NSNumber(value: value)) ?? String(value)
-    }
-
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard subviews.count == 2 else { return .zero }
         let figure = subviews[0].sizeThatFits(.unspecified)
@@ -356,7 +344,7 @@ private struct WelcomeFeatureList: View {
                         .font(.system(size: 30, weight: .bold))
                         .tracking(-0.6)
                         .foregroundStyle(Palette.ink)
-                    Text("Your \(WelcomeHeadlineLayout.format(scene.processCount)) \(scene.processCount == 1 ? "process" : "processes"), grouped into \(WelcomeHeadlineLayout.format(scene.appCount)) \(scene.appCount == 1 ? "app" : "apps"). Here is what else it does.")
+                    Text("Your \(Format.integer(Double(scene.processCount))) \(scene.processCount == 1 ? "process" : "processes"), grouped into \(Format.integer(Double(scene.appCount))) \(scene.appCount == 1 ? "app" : "apps"). Here is what else it does.")
                         .font(.system(size: 14))
                         .foregroundStyle(Palette.ink2)
                 }

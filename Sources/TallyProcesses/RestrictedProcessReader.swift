@@ -1,4 +1,5 @@
 import Foundation
+import TallyCore
 
 /// CPU time, resident memory and thread count for processes owned by other users.
 /// libproc refuses those with EPERM; /bin/ps is setuid root and can still read them.
@@ -21,7 +22,7 @@ enum RestrictedProcessReader {
     }
 
     /// Lines end with "pid time rss". In thread mode ps puts its own columns first and repeats a line per thread.
-    private static func parse(_ output: String, countingThreads: Bool) -> [Int32: RestrictedFigures] {
+    static func parse(_ output: String, countingThreads: Bool) -> [Int32: RestrictedFigures] {
         var figures: [Int32: RestrictedFigures] = [:]
         figures.reserveCapacity(512)
         for line in output.split(separator: "\n", omittingEmptySubsequences: true) {

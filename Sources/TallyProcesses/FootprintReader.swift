@@ -1,4 +1,5 @@
 import Foundation
+import TallyCore
 
 /// Physical footprint (Activity Monitor's Memory) of other users' processes, such as WindowServer.
 /// Only top, which is setuid root, can read it. top inspects every task and costs about a third of a CPU

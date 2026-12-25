@@ -90,12 +90,6 @@ public final class TallyStore: ObservableObject {
 
     public var processCount: Int { processes.count }
 
-    public func apply(snapshot: SystemSnapshot, processSnapshot: ProcessSnapshot, projects: [Project]?, alerts: [AlertItem]?, totals: UsageTotals?) {
-        var live = self.live
-        live.append(snapshot)
-        apply(snapshot: snapshot, live: live, processSnapshot: processSnapshot, projects: projects, alerts: alerts, totals: totals)
-    }
-
     /// One update per engine tick. Only what changed is assigned, so unchanged lists never notify their observers.
     /// `processSnapshot` is nil on ticks that sampled only the whole Mac; its apps must already be sorted by memory.
     public func apply(snapshot: SystemSnapshot, live: LiveSeries, processSnapshot: ProcessSnapshot?, projects: [Project]?, alerts: [AlertItem]?, totals: UsageTotals?) {

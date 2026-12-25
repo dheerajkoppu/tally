@@ -109,6 +109,12 @@ public final class FanController: ObservableObject {
     /// Checks the helper once, for example when the fan popover opens.
     public func refresh() {
         guard !isInstalling else { return }
+        errorMessage = nil
+        checkHelper()
+    }
+
+    /// Leaves `errorMessage` alone, so a check made after a failure doesn't wipe the reason for it.
+    private func checkHelper() {
         if FanHelperLocation.testSocketPath == nil, !FanHelperLocation.isInstalled {
             helperState = .notInstalled
             return
@@ -192,10 +198,10 @@ public final class FanController: ObservableObject {
                 helperState = .notInstalled
                 modes.removeAll()
             case .cancelled:
-                refresh()
+                checkHelper()
             case .failed(let message):
                 errorMessage = message
-                refresh()
+                checkHelper()
             }
         }
     }
@@ -229,7 +235,7 @@ public final class FanController: ObservableObject {
     private func handle(_ result: Result<HelperStatus, HelperFailure>, request number: Int, updatesState: Bool) {
         switch result {
         case .success(let status):
-            errorMessage = nil
+            if !updatesState { errorMessage = nil }
             helperState = status.version == FanHelperLocation.expectedVersion ? .installed : .needsUpdate
             isDryRun = status.isDryRun
             helperFans = status.fans.enumerated().map { index, fan in
@@ -250,7 +256,7 @@ public final class FanController: ObservableObject {
                 modes.removeAll()
             } else {
                 errorMessage = message
-                if !updatesState { refresh() }
+                if !updatesState { checkHelper() }
             }
         case .failure(.broken):
             errorMessage = "Lost touch with the fan helper."
@@ -258,7 +264,7 @@ public final class FanController: ObservableObject {
             if updatesState {
                 helperState = .unreachable
             } else {
-                refresh()
+                checkHelper()
             }
         }
     }

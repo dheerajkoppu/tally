@@ -57,7 +57,7 @@ struct MemoryPanel: View {
                 } caption: {
                     HStack(spacing: 8) {
                         Text(verbatim: "of \(PanelFormat.memoryCapacity(memory.totalBytes))")
-                        PanelTag(text: memory.pressure.label, tint: pressureTint(memory.pressure))
+                        PanelTag(text: memory.pressure.label, tint: memory.pressure.tint)
                             .help("Memory pressure")
                     }
                 } trailing: {
@@ -85,10 +85,6 @@ struct MemoryPanel: View {
             }
             .padding(.top, 10)
         }
-    }
-
-    private func pressureTint(_ pressure: MemoryPressure) -> Color {
-        pressure.tint
     }
 }
 
@@ -222,7 +218,7 @@ private struct PanelConnectionRow: View, Equatable {
                         Text(linkSpeed)
                             .font(.system(size: 11))
                             .monospacedDigit()
-                            .foregroundStyle(Palette.ink3)
+                            .panelSecondaryText()
                     }
                 }
                 label
@@ -335,7 +331,7 @@ struct BatteryPanel: View {
                         if battery.healthPercent > 0 {
                             PanelDetailRow("Maximum Capacity", value: Format.percent(battery.healthPercent).text)
                         }
-                        PanelDetailRow("Cycle Count", value: PanelFormat.integer(Double(battery.cycleCount)))
+                        PanelDetailRow("Cycle Count", value: Format.integer(Double(battery.cycleCount)))
                     }
                     .padding(.top, 9)
                 } else {
@@ -431,13 +427,13 @@ private struct FanRows: View {
                 .padding(.bottom, 3)
             PanelListTitle(title: fans.count == 1 ? "Fan" : "Fans", height: 30) {
                 Button("Fan Control") {
-                    PanelActions.openFanControl()
+                    PanelActions.openMainWindow(.sensors)
                 }
                 .buttonStyle(SoftButtonStyle())
                 .help("Set fan speeds in the Tally window")
             }
             ForEach(fans) { fan in
-                PanelDetailRow(fan.name, value: fan.rpm >= 1 ? "\(PanelFormat.integer(fan.rpm)) rpm" : "Off")
+                PanelDetailRow(fan.name, value: fan.rpm >= 1 ? "\(Format.integer(fan.rpm)) rpm" : "Off")
             }
         }
     }

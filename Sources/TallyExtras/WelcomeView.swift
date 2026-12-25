@@ -17,7 +17,6 @@ public struct WelcomeView: View {
     }
 
     private let onFinish: () -> Void
-    private let fixedStage: Stage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scene: WelcomeScene?
     @State private var start: Date?
@@ -30,13 +29,6 @@ public struct WelcomeView: View {
 
     public init(onFinish: @escaping () -> Void) {
         self.onFinish = onFinish
-        self.fixedStage = nil
-    }
-
-    /// Shows one stage at rest, without playing the intro. For previews and screenshots.
-    public init(onFinish: @escaping () -> Void, stage: Stage) {
-        self.onFinish = onFinish
-        self.fixedStage = stage
     }
 
     public var body: some View {
@@ -60,9 +52,7 @@ public struct WelcomeView: View {
         if isClosed {
             Color.clear
         } else if let scene = scene ?? unplayedScene {
-            if let fixedStage {
-                canvas(scene, time: WelcomeTiming.restingTime(fixedStage), size: size)
-            } else if start == nil {
+            if start == nil {
                 canvas(scene, time: Self.unplayedTime, size: size)
             } else if isSettled {
                 canvas(scene, time: WelcomeTiming.restingTime(.features), size: size)
@@ -111,7 +101,7 @@ public struct WelcomeView: View {
 
     /// Starts the intro once the first sample is in, so every figure in it is real.
     private func begin(hasSample: Bool) {
-        guard fixedStage == nil, start == nil, !isClosed, hasSample else { return }
+        guard start == nil, !isClosed, hasSample else { return }
         scene = WelcomeScene(store: TallyStore.shared)
         restart(at: Self.isRendering ? Self.unplayedTime : 0)
     }

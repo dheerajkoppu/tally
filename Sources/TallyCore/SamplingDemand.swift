@@ -23,8 +23,3 @@ public struct SamplingDemand: Hashable, Sendable {
 public protocol DemandAware: AnyObject {
     func setDemand(_ demand: SamplingDemand)
 }
-
-/// History that also takes whole-Mac figures between the less frequent per-app samples.
-public protocol SystemHistoryRecording: AnyObject {
-    func recordSystem(snapshot: SystemSnapshot)
-}

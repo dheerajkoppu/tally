@@ -90,11 +90,6 @@ public struct BigFigure: View, Equatable {
         self.size = size
     }
 
-    public init(_ value: String, unit: String, size: CGFloat = 36) {
-        self.figure = Figure(value, unit)
-        self.size = size
-    }
-
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: figure.joinsUnit ? 0 : size * 0.14) {
             Text(figure.joinsUnit ? figure.value + figure.unit : figure.value)
@@ -178,27 +173,6 @@ public struct StatColumn: View, Equatable {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityReading(label, value: value)
-    }
-}
-
-/// A label on the left and a value on the right: "Average today   50%".
-public struct KeyValueRow: View, Equatable {
-    private let label: String
-    private let value: String
-
-    public init(_ label: String, value: String) {
-        self.label = label
-        self.value = value
-    }
-
-    public var body: some View {
-        HStack {
-            Text(label).font(Typography.label).foregroundStyle(Palette.ink2)
-            Spacer(minLength: 12)
-            Text(value).font(Typography.value).foregroundStyle(Palette.ink)
-        }
-        .lineLimit(1)
         .accessibilityReading(label, value: value)
     }
 }
@@ -339,8 +313,6 @@ public enum PillStyle {
     case tinted
     /// Grey text on a grey background ("idle 45 min").
     case neutral
-    /// White text on a solid tint ("Stop All").
-    case solid
 }
 
 /// A small tag in a status colour, with an optional symbol.
@@ -380,7 +352,6 @@ public struct Pill: View, Equatable {
         switch style {
         case .tinted: AnyShapeStyle(LegibleTint(tint, wash: 0.14))
         case .neutral: AnyShapeStyle(Palette.ink2)
-        case .solid: AnyShapeStyle(Color.white)
         }
     }
 
@@ -388,7 +359,6 @@ public struct Pill: View, Equatable {
         switch style {
         case .tinted: AnyShapeStyle(tint.opacity(0.14))
         case .neutral: AnyShapeStyle(Palette.cardHighlight)
-        case .solid: AnyShapeStyle(LegibleTint(tint, on: .white))
         }
     }
 }
@@ -434,12 +404,6 @@ public struct AppIconView: View {
     @MainActor
     public init(_ app: AppUsage, size: CGFloat = 22) {
         self.image = AppIconThumbnails.shared.thumbnail(of: AppIconCache.shared.icon(for: app), size: size)
-        self.size = size
-    }
-
-    @MainActor
-    public init(bundlePath: String?, size: CGFloat = 22) {
-        self.image = AppIconThumbnails.shared.thumbnail(of: AppIconCache.shared.icon(forBundlePath: bundlePath), size: size)
         self.size = size
     }
 
@@ -499,102 +463,6 @@ public struct LegendRow<Icon: View>: View {
 extension LegendRow where Icon == EmptyView {
     public init(color: Color, label: String, value: String) {
         self.init(color: color, label: label, value: value) { EmptyView() }
-    }
-}
-
-/// The capsule tab bar at the top of the main window and the menu bar panel.
-/// Each pill is a focusable button; Left and Right arrows move the selection, as in a segmented control.
-public struct TabPills<Item: Hashable & Identifiable>: View {
-    private let items: [Item]
-    @Binding private var selection: Item
-    private let title: (Item) -> String?
-    private let symbol: (Item) -> String
-    private let tint: (Item) -> Color
-    private let solidSelection: Bool
-    private let accessibilityTitle: ((Item) -> String)?
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
-    @Environment(\.appearsActive) private var appearsActive
-
-    /// - Parameters:
-    ///   - solidSelection: fill the selected item with its tint (menu bar panel) instead of a faint tint (main window).
-    ///   - accessibilityTitle: the tooltip and VoiceOver name for items shown without a title.
-    public init(_ items: [Item], selection: Binding<Item>, solidSelection: Bool = false, title: @escaping (Item) -> String?, symbol: @escaping (Item) -> String, tint: @escaping (Item) -> Color, accessibilityTitle: ((Item) -> String)? = nil) {
-        self.items = items
-        self._selection = selection
-        self.title = title
-        self.symbol = symbol
-        self.tint = tint
-        self.solidSelection = solidSelection
-        self.accessibilityTitle = accessibilityTitle
-    }
-
-    public var body: some View {
-        HStack(spacing: 2) {
-            ForEach(items) { item in
-                pill(item)
-            }
-        }
-        .padding(3)
-        .background(Palette.card, in: Capsule())
-        .controlOutline(Capsule())
-        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: selection)
-        .onMoveCommand(perform: move)
-        .accessibilityElement(children: .contain)
-    }
-
-    private func pill(_ item: Item) -> some View {
-        let isSelected = item == selection
-        let visibleTitle = title(item)
-        let name = visibleTitle ?? accessibilityTitle?(item) ?? ""
-        // Like a system segmented control, the main window's selection turns grey while the window is inactive.
-        let showsTint = solidSelection || appearsActive
-        return Button {
-            selection = item
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol(item)).font(Typography.tabSymbol)
-                if let visibleTitle {
-                    Text(visibleTitle)
-                        .font(Typography.tabTitle)
-                        .fontWeight(isSelected && differentiatesWithoutColor ? .bold : .medium)
-                }
-            }
-            .foregroundStyle(pillForeground(item, isSelected: isSelected, showsTint: showsTint))
-            .padding(.horizontal, visibleTitle == nil ? 0 : 12)
-            .frame(maxWidth: visibleTitle == nil ? .infinity : nil)
-            .frame(height: 28)
-            .background {
-                if isSelected {
-                    if solidSelection {
-                        Capsule().fill(LegibleTint(tint(item), on: .white))
-                    } else {
-                        Capsule().fill(showsTint ? tint(item).opacity(0.16) : Palette.cardHighlight)
-                    }
-                }
-            }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .help(name)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-
-    private func pillForeground(_ item: Item, isSelected: Bool, showsTint: Bool) -> AnyShapeStyle {
-        guard isSelected else { return AnyShapeStyle(Palette.ink2) }
-        if solidSelection { return AnyShapeStyle(Color.white) }
-        return showsTint ? AnyShapeStyle(LegibleTint(tint(item), wash: 0.16)) : AnyShapeStyle(Palette.ink)
-    }
-
-    private func move(_ direction: MoveCommandDirection) {
-        guard let index = items.firstIndex(of: selection) else { return }
-        switch direction {
-        case .left where index > 0: selection = items[index - 1]
-        case .right where index < items.count - 1: selection = items[index + 1]
-        default: break
-        }
     }
 }
 

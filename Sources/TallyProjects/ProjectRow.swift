@@ -59,7 +59,7 @@ struct ProjectRow: View {
                 ForEach(project.ports.uniqued(), id: \.self) { port in
                     PortPill(port: port)
                 }
-                StatusPill(activity: ProjectStatus.activity(of: project), now: now)
+                StatusPill(activity: project.activity, now: now)
             }
             Text(Format.memory(project.memoryBytes).text)
                 .font(Typography.rowValue)
@@ -82,7 +82,7 @@ struct ProjectRow: View {
         var parts = [subtitle]
         let ports = project.ports.uniqued()
         if !ports.isEmpty { parts.append(ProjectText.ports(ports)) }
-        if let pill = ProjectStatus.pill(for: ProjectStatus.activity(of: project), now: now) { parts.append(pill.text) }
+        if let pill = ProjectStatus.pill(for: project.activity, now: now) { parts.append(pill.text) }
         parts.append(Format.memory(project.memoryBytes).text)
         parts.append(isExpanded ? "expanded" : "collapsed")
         return parts.joined(separator: ", ")

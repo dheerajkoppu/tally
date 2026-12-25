@@ -46,7 +46,7 @@ public struct AppInspectorView: View {
         .onChange(of: store.snapshot.date) { _, date in
             model.record(store.app(withID: appID), at: date)
         }
-        .onChange(of: InspectorHistoryKey(range: range, metric: metric)) {
+        .onChange(of: chartKey) {
             model.chart.show(chartKey)
         }
     }

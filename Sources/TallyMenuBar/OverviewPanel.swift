@@ -131,7 +131,7 @@ struct OverviewPanel: View {
                         tab: .sensors,
                         title: sensors.fans.count == 1 ? "Fan" : "Fans",
                         symbol: Symbols.fan,
-                        figure: isSpinning ? Figure(PanelFormat.integer((fan.rpm / 10).rounded() * 10), "rpm") : Figure("Off", ""),
+                        figure: isSpinning ? Figure(Format.integer((fan.rpm / 10).rounded() * 10), "rpm") : Figure("Off", ""),
                         detail: sensors.fans.count == 1 ? "fan speed" : "fastest of \(sensors.fans.count)",
                         onSelect: onSelect
                     ) {
@@ -295,7 +295,7 @@ private struct PanelAlertRow: View {
                 PanelActions.openMainWindow(tab, inspecting: alert.appID)
             } label: {
                 HStack(spacing: 9) {
-                    AppIconView(bundlePath: alert.bundlePath, size: 22)
+                    AppIconView(appID: alert.appID, bundlePath: alert.bundlePath, size: 22)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(alert.title)

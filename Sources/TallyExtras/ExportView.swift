@@ -73,11 +73,6 @@ public enum ExportRenderer {
         return context.makeImage() ?? image
     }
 
-    public static func pngData(_ kind: ExportImageKind, scheme: ColorScheme, date: Date = Date()) -> Data? {
-        guard let image = image(kind, scheme: scheme, date: date) else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
-    }
-
     @ViewBuilder
     static func content(_ kind: ExportImageKind, date: Date) -> some View {
         switch kind {

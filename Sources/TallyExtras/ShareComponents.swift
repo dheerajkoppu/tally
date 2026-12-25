@@ -2,7 +2,7 @@ import SwiftUI
 import TallyCore
 
 extension Palette {
-    /// The warm ground around an exported image, and the glow that lights it from the lower right.
+    /// The ground around an exported image, and the violet glow that lights it from the lower right.
     static let shareGround = Color.dynamic(light: 0xF2F2F7, dark: 0x131315)
     static let shareGlow = Color.dynamic(light: 0xA5A3F2, dark: 0x3A3899)
     static let shareGlowSoft = Color.dynamic(light: 0xB9B8F6, dark: 0x2C2B78)
@@ -29,7 +29,7 @@ extension MemoryPressure {
     }
 }
 
-/// The frame of every exported image: a white card on a warm ground with a soft orange glow.
+/// The frame of every exported image: a card on a grey ground with a soft violet glow.
 struct ShareCanvas<Content: View>: View {
     private let size: CGSize
     private let margin: CGFloat
@@ -60,7 +60,7 @@ struct ShareCanvas<Content: View>: View {
     }
 }
 
-/// The ground behind the card: warm off-white, lit orange along the right edge and the lower middle.
+/// The ground behind the card: lit violet along the right edge and the lower middle.
 private struct ShareGround: View {
     let size: CGSize
 

@@ -28,6 +28,8 @@ public enum UpdateInstaller {
         guard let archiveURL = archiveURL(forTag: tag), let installedVersion = version(of: bundle) else {
             throw Failure.download
         }
+        // Something else, such as Homebrew, already updated the copy on disk; it only needs reopening.
+        guard isVersion(tag.hasPrefix("v") ? String(tag.dropFirst()) : tag, newerThan: installedVersion) else { return }
         let manager = FileManager.default
         // On the app's own volume, so the swap at the end is a rename.
         guard let staging = try? manager.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: bundle, create: true) else {

@@ -32,7 +32,7 @@ The main window drops its SwiftUI view tree when it closes, so a closed window c
 
 ## Design system
 
-`Sources/TallyCore/Design/` holds the shared look: `Palette` (every colour, light and dark), `Typography`, and components such as `Card`, `CardHeader`, `BigFigure`, `Chip`, `StatColumn`, `KeyValueRow`, `Meter`, `SegmentedMeter`, `Pill`, `AppIconView`, `LegendRow`, `TabPills`, `BarSparkline`, `AreaChart`, `DonutChart`, the gauges in `Gauges.swift` (`RingGauge`, `BatteryGlyph`, `ThermometerGlyph`, `FanGauge`, `LevelTile`) and `.quitConfirmation`. Number formatting lives in `Format` (`Formatters.swift`). Build new views by composing these rather than adding one-off styles.
+`Sources/TallyCore/Design/` holds the shared look: `Palette` (every colour, light and dark), `Typography`, and components such as `Card`, `CardHeader`, `BigFigure`, `Chip`, `StatColumn`, `Meter`, `SegmentedMeter`, `Pill`, `AppIconView`, `LegendRow`, `BarSparkline`, `DonutChart`, the gauges in `Gauges.swift` (`RingGauge`, `BatteryGlyph`, `ThermometerGlyph`, `FanGauge`, `LevelTile`) and `.quitConfirmation`. Number formatting lives in `Format` (`Formatters.swift`). Build new views by composing these rather than adding one-off styles.
 
 The look is deliberately quiet. Type is SF Pro throughout. Every chart, gauge and selection draws in one accent (`Palette.accent`), with `accentSecond` and `accentThird` for a second and third series such as system CPU or wired and compressed memory. Green, amber and red (`Palette.good`, `.caution`, `.red`) mark status only. A card is a grey symbol and title, a bold figure over a quiet detail line, small grey chips, a gauge on the right and a bar chart on faint tracks along the bottom.
 
@@ -40,6 +40,7 @@ The look is deliberately quiet. Type is SF Pro throughout. Every chart, gauge an
 
 ```bash
 swift build                               # every target, debug
+swift test                                # the logic tests
 swift build --product Tally               # just the app executable
 ./scripts/build-app.sh debug              # build.noindex/Tally.app, with the fan helper inside
 ./scripts/build-app.sh                    # the same, release
@@ -59,7 +60,7 @@ swift build --product Tally
 .build/debug/Tally --render overview,cpu,memory --out /tmp/tally-render --wait 6 --scheme both
 ```
 
-Screen names: `overview cpu memory disk network gpu battery sensors projects popover settings welcome export inspector`. Add `--width 620` to render at another width, as the website screenshots are, and `--open-panel cpu` (or any tab name) to render that section of the menu bar panel as `popover`.
+Screen names: `overview cpu memory disk network gpu battery sensors temperatures projects popover settings welcome export wrapped inspector`. Add `--width 620` to render at another width, as the website screenshots are, and `--open-panel cpu` (or any tab name) to render that section of the menu bar panel as `popover`.
 
 `ImageRenderer` can't draw `ScrollView` contents, AppKit views or popovers, so top-level views stay free of `ScrollView` (the shell adds scrolling) and have a natural height.
 

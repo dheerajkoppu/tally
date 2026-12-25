@@ -128,7 +128,7 @@ public final class StatusItemController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] snapshot in
                 guard let self else { return }
-                if AppSettings.shared.menuBarWarnings { strain = strainMonitor.evaluate(snapshot) }
+                if AppSettings.shared.menuBarWarnings { strain = strainMonitor.evaluate(snapshot, unit: AppSettings.shared.temperatureUnit) }
                 render()
             }
     }

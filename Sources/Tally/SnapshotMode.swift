@@ -160,10 +160,10 @@ enum SnapshotMode {
 
     private static func capture(_ window: NSWindow, to file: URL) {
         guard let view = window.contentView?.superview ?? window.contentView else { return }
-        capture(view, scale: window.backingScaleFactor, background: nil, to: file)
+        capture(view, scale: window.backingScaleFactor, to: file)
     }
 
-    private static func capture(_ view: NSView, scale: CGFloat, background: NSColor?, to file: URL) {
+    private static func capture(_ view: NSView, scale: CGFloat, to file: URL) {
         view.layoutSubtreeIfNeeded()
         view.displayIfNeeded()
         let width = Int(view.bounds.width * scale)
@@ -173,15 +173,6 @@ enum SnapshotMode {
               let layer = view.layer
         else { return }
         context.scaleBy(x: scale, y: scale)
-        if let background {
-            view.effectiveAppearance.performAsCurrentDrawingAppearance {
-                context.setFillColor(background.cgColor)
-            }
-            context.fill(CGRect(origin: .zero, size: view.bounds.size))
-            // A hosting view's layer draws top-down, unlike the window frame's.
-            context.translateBy(x: 0, y: view.bounds.height)
-            context.scaleBy(x: 1, y: -1)
-        }
         layer.render(in: context)
         guard let image = context.makeImage(),
               let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }

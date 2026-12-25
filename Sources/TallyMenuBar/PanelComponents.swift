@@ -41,10 +41,6 @@ enum PanelActions {
         dismiss()
         AppRouter.shared.showSettings()
     }
-
-    static func openFanControl() {
-        openMainWindow(.sensors)
-    }
 }
 
 /// Secondary text and hairlines, stronger when Increase Contrast is on.
@@ -213,7 +209,7 @@ struct PanelTag: View {
         Text(text)
             .font(.system(size: fontSize, weight: .semibold))
             .monospacedDigit()
-            .foregroundStyle(tint)
+            .foregroundStyle(LegibleTint(tint, wash: 0.16))
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, fontSize * 0.5)
@@ -495,22 +491,5 @@ enum PanelFormat {
             return "\(Int(gibibytes.rounded())) GB"
         }
         return Format.memory(bytes).text
-    }
-
-    private static let integerFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        return formatter
-    }()
-
-    /// "3,460", with one formatter kept for the life of the app.
-    static func integer(_ value: Double) -> String {
-        integerFormatter.string(from: NSNumber(value: value)) ?? String(Int(value))
-    }
-
-    /// "2,317 rpm", or "2,317 · 2,290 rpm" for two fans.
-    static func fanSpeeds(_ fans: [FanReading]) -> String {
-        fans.map { integer($0.rpm) }.joined(separator: " · ") + " rpm"
     }
 }

@@ -36,7 +36,9 @@ final class HistoryDatabase {
 
     let fileURL: URL
     private var connection: SQLiteConnection?
-    private var didAttemptOpen = false
+    /// A file that cannot be opened now (a full disk) may open later, so it is tried again this often.
+    private static let openRetryInterval: TimeInterval = 60
+    private var nextOpenAttempt: TimeInterval = 0
     private var appIDs: [String: CachedApp] = [:]
     private var lastPrune: Int64 = 0
 
@@ -58,15 +60,16 @@ final class HistoryDatabase {
 
     private var database: SQLiteConnection? {
         if let connection { return connection }
-        guard !didAttemptOpen else { return nil }
-        didAttemptOpen = true
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now >= nextOpenAttempt else { return nil }
+        nextOpenAttempt = now + Self.openRetryInterval
         switch openAndMigrate() {
         case .opened(let opened):
             connection = opened
         case .damaged:
             replaceDamagedFile()
         case .failed:
-            NSLog("Tally history: %@ could not be opened, keeping history in memory only", fileURL.path)
+            NSLog("Tally history: %@ could not be opened, trying again in a minute", fileURL.path)
         }
         return connection
     }
@@ -80,10 +83,10 @@ final class HistoryDatabase {
             return Self.isDamage(code) ? .damaged : .failed
         }
         guard let version = opened.scalar("PRAGMA user_version") else { return failure() }
-        if version != 0 && version != Self.schemaVersion {
-            for table in ["app_hour", "app_minute", "apps", "system_minute", "meta"] {
-                opened.execute("DROP TABLE IF EXISTS \(table)")
-            }
+        // Written by a newer Tally: leave it untouched for that version to open again.
+        guard version <= Self.schemaVersion else {
+            opened.close()
+            return .failed
         }
         let setup = """
         PRAGMA auto_vacuum = INCREMENTAL;
@@ -168,14 +171,13 @@ final class HistoryDatabase {
         for suffix in ["-wal", "-shm"] {
             try? manager.removeItem(atPath: fileURL.path + suffix)
         }
-        didAttemptOpen = true
         if case .opened(let opened) = openAndMigrate() { connection = opened }
     }
 
     func close() {
         connection?.close()
         connection = nil
-        didAttemptOpen = false
+        nextOpenAttempt = 0
         appIDs.removeAll()
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import TallyCore
 
 /// Bytes each process has moved over its open sockets, from one `nettop` snapshot.
 /// nettop runs once per sample rather than as a long-lived child: a streaming nettop block-buffers its

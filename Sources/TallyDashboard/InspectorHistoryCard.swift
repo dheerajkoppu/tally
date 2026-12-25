@@ -11,11 +11,11 @@ struct InspectorHistoryCard: View {
         let resolved = resolve()
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                MetricRangePicker(label: "Figure", items: InspectorMetric.allCases, selection: $metric, tint: metric.tint, title: \.title)
+                MetricRangePicker(label: "Figure", items: InspectorMetric.allCases, selection: $metric, tint: Palette.accent, title: \.title)
                 Spacer(minLength: 8)
-                MetricRangePicker(label: "Range", items: MetricRange.all, selection: $range, tint: metric.tint, title: \.label)
+                MetricRangePicker(label: "Range", items: MetricRange.all, selection: $range, tint: Palette.accent, title: \.label)
             }
-            MetricAreaChart(data: resolved.chart, tint: metric.tint)
+            MetricAreaChart(data: resolved.chart, tint: Palette.accent)
                 .equatable()
                 .frame(height: 130)
                 .overlay {

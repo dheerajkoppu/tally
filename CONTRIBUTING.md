@@ -31,7 +31,7 @@ These are the things reviewers will check first.
 2. **Feel like a Mac app.** Follow Apple's [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines). Use standard controls, support the keyboard and VoiceOver, respect Reduce Motion, and check your change in both light and dark mode. Colours come from `Palette` in `Sources/TallyCore/Design/`, never hard-coded.
 3. **Ask before acting.** Every quit, force quit or stop asks for confirmation first (`QuitRequest` with `.quitConfirmation`).
 4. **Never block the main thread** with sampling, subprocesses, file access or SQLite.
-5. **Stay offline.** Apart from the update check and download someone starts with Check for Updates, Tally makes no network connections and has no analytics. Pull requests that add background connections or analytics won't be merged. If you think something needs the network (an update check, for example), open an issue to discuss it first.
+5. **Stay offline.** Apart from the update check and download someone starts with Check for Updates, Tally makes no network connections and has no analytics. Pull requests that add background connections or analytics won't be merged. If you think something else needs the network, open an issue to discuss it first.
 6. **Real data only.** Figures come from the Mac Tally is running on. Nothing is simulated.
 
 ## Code style
@@ -44,7 +44,7 @@ These are the things reviewers will check first.
 
 ## Testing your change
 
-There's no automated UI test suite yet (help welcome). These tools make checking by hand quick.
+`swift test` checks the history database, app grouping, alerts, formatting and other logic in a few seconds. There's no automated UI test suite yet (help welcome), so these tools make checking by hand quick.
 
 **Probes** print one subsystem's live output in Terminal:
 
@@ -64,7 +64,7 @@ swift build --product Tally
 .build/debug/Tally --render overview,cpu,network,popover --out /tmp/tally-render --wait 6 --scheme both
 ```
 
-Screen names: `overview cpu memory disk network gpu battery sensors projects popover settings welcome export inspector`. Add `--open-panel cpu` (or any tab name) to render that section of the menu bar panel as `popover`.
+Screen names: `overview cpu memory disk network gpu battery sensors temperatures projects popover settings welcome export wrapped inspector`. Add `--open-panel cpu` (or any tab name) to render that section of the menu bar panel as `popover`.
 
 **Snapshot mode** captures the real app windows, the menu bar item and panel, and Settings:
 
@@ -89,7 +89,7 @@ If your change touches sampling, put the before and after figures in your pull r
 
 - Keep each pull request to one change, and describe what it does and why.
 - Include before and after screenshots for anything visible, in light and dark mode.
-- Make sure `swift build` and `./scripts/build-app.sh debug` both succeed.
+- Make sure `swift test` and `./scripts/build-app.sh debug` both succeed.
 - Continuous integration builds every pull request. It needs to pass before merging.
 
 ## Reporting bugs

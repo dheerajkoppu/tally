@@ -1,18 +1,18 @@
-import Foundation
+import AppKit
 import Combine
 
 /// Drives every sampler on one background queue and publishes results to `TallyStore`.
 ///
 /// While a window or the menu bar panel is visible it takes a full sample at the user's update interval. With nothing
 /// on screen it takes only the cheap whole-Mac sample the menu bar item shows, every max(interval, 5) seconds (every
-/// 15 when the item is just an icon), and leaves per-app figures, history, alerts and sensors to every 15 seconds and
-/// projects to every 30. Low Power Mode doubles every interval. Work runs at utility QoS while visible and background
-/// QoS otherwise.
+/// 15 when the item is just an icon or the displays are asleep), and leaves per-app figures, history, alerts and
+/// sensors to every 15 seconds and projects to every 60. Low Power Mode doubles every interval. Work runs at utility
+/// QoS while visible and background QoS otherwise.
 public final class SamplingEngine {
     public static let minimumBackgroundInterval: TimeInterval = 5
     static let backgroundProcessInterval: TimeInterval = 15
     static let backgroundSensorInterval: TimeInterval = 15
-    static let backgroundProjectInterval: TimeInterval = 30
+    static let backgroundProjectInterval: TimeInterval = 60
     static let totalsInterval: TimeInterval = 60
     /// How long a tick waits for the project scan it started before publishing without it.
     static let projectScanWait: DispatchTimeInterval = .milliseconds(100)
@@ -40,6 +40,8 @@ public final class SamplingEngine {
     private var isInspectingApp = false
     /// The menu bar item shows figures that change with every sample, rather than just the icon.
     private var menuBarShowsFigures = true
+    /// Nobody can read the menu bar item, so its figures need not be kept fresh.
+    private var areDisplaysAsleep = false
     private var appliedDemand: SamplingDemand?
 
     private var live = LiveSeries()
@@ -56,6 +58,7 @@ public final class SamplingEngine {
     private var scannedProjects: [Project]?
 
     private var powerObserver: NSObjectProtocol?
+    private var displayObservers: [NSObjectProtocol] = []
     private var cancellables = Set<AnyCancellable>()
 
     public init(store: TallyStore, system: SystemSampling, processes: ProcessSampling, sensors: SensorSampling, history: HistoryProviding?, alerts: AlertEvaluating?, projects: ProjectScanning?) {
@@ -70,19 +73,22 @@ public final class SamplingEngine {
 
     deinit {
         if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
+        for observer in displayObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         timer?.cancel()
     }
 
     public func start() {
         powerObserver = NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: nil) { [weak self] _ in
             let isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-            self?.perform(.utility) { engine in
+            self?.perform { engine in
                 engine.isLowPower = isLowPower
                 engine.reschedule()
             }
         }
+        observeDisplays()
         observeNavigation()
-        perform(.utility) { engine in
+        perform { engine in
+            engine.areDisplaysAsleep = CGDisplayIsAsleep(CGMainDisplayID()) != 0
             engine.tick(full: true)
             engine.reschedule()
         }
@@ -90,7 +96,7 @@ public final class SamplingEngine {
 
     /// Ask for sampling at the update interval while a view is visible. Balanced by `endFastSampling`.
     public func beginFastSampling(_ reason: String) {
-        perform(.utility) { engine in
+        perform { engine in
             let wasVisible = !engine.fastReasons.isEmpty
             engine.fastReasons.insert(reason)
             engine.reschedule()
@@ -100,7 +106,7 @@ public final class SamplingEngine {
     }
 
     public func endFastSampling(_ reason: String) {
-        perform(.utility) { engine in
+        perform { engine in
             engine.fastReasons.remove(reason)
             engine.reschedule()
         }
@@ -108,7 +114,7 @@ public final class SamplingEngine {
 
     /// Seconds between samples while a window or panel is visible.
     public func setUpdateInterval(_ interval: TimeInterval) {
-        perform(.utility) { engine in
+        perform { engine in
             engine.visibleInterval = max(1, interval)
             engine.reschedule()
         }
@@ -116,12 +122,26 @@ public final class SamplingEngine {
 
     /// Sample right away, for example after quitting an app.
     public func sampleNow() {
-        perform(.utility) { engine in engine.tick(full: true) }
+        perform { engine in engine.tick(full: true) }
     }
 
-    private func perform(_ qos: DispatchQoS, _ body: @escaping (SamplingEngine) -> Void) {
-        queue.async(qos: qos, flags: .enforceQoS) { [weak self] in
+    private func perform(_ body: @escaping (SamplingEngine) -> Void) {
+        queue.async(qos: .utility, flags: .enforceQoS) { [weak self] in
             if let self { body(self) }
+        }
+    }
+
+    private func observeDisplays() {
+        let center = NSWorkspace.shared.notificationCenter
+        for (name, isAsleep) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false)] {
+            displayObservers.append(center.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+                self?.perform { engine in
+                    guard engine.areDisplaysAsleep != isAsleep else { return }
+                    engine.areDisplaysAsleep = isAsleep
+                    engine.reschedule()
+                    if !isAsleep { engine.tick(full: false) }
+                }
+            })
         }
     }
 
@@ -136,7 +156,7 @@ public final class SamplingEngine {
                     .map { style, isShown in isShown && style != .icon }
                     .removeDuplicates()
                     .sink { [weak self] showsFigures in
-                        self?.perform(.utility) { engine in
+                        self?.perform { engine in
                             engine.menuBarShowsFigures = showsFigures
                             engine.reschedule()
                         }
@@ -146,7 +166,7 @@ public final class SamplingEngine {
                 router.$tab.combineLatest(router.$inspectedAppID.map { $0 != nil })
                     .removeDuplicates { $0 == $1 }
                     .sink { [weak self] tab, isInspecting in
-                        self?.perform(.utility) { engine in
+                        self?.perform { engine in
                             engine.selectedTab = tab
                             engine.isInspectingApp = isInspecting
                         }
@@ -165,7 +185,7 @@ public final class SamplingEngine {
     private func reschedule() {
         let isVisible = !fastReasons.isEmpty
         let scale = isLowPower ? 2.0 : 1.0
-        let backgroundInterval = menuBarShowsFigures ? max(visibleInterval, Self.minimumBackgroundInterval) : Self.backgroundProcessInterval
+        let backgroundInterval = menuBarShowsFigures && !areDisplaysAsleep ? max(visibleInterval, Self.minimumBackgroundInterval) : Self.backgroundProcessInterval
         let interval = (isVisible ? visibleInterval : backgroundInterval) * scale
         guard timer == nil || interval != tickInterval || isVisible != tickIsVisible else { return }
         tickInterval = interval
@@ -216,7 +236,7 @@ public final class SamplingEngine {
             history?.record(snapshot: snapshot, apps: sampled.apps)
             currentAlerts = alerts?.evaluate(snapshot: snapshot, apps: sampled.apps)
         } else {
-            (history as? SystemHistoryRecording)?.recordSystem(snapshot: snapshot)
+            history?.recordSystem(snapshot: snapshot)
         }
 
         if let projects, let latestProcesses, samplesEverything || isDue(lastProjectScan, every: Self.backgroundProjectInterval),

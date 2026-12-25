@@ -685,6 +685,4 @@ public struct Project: Hashable, Sendable, Identifiable {
     public var memoryBytes: UInt64 { processes.reduce(0) { $0 + $1.memoryBytes } }
     public var ports: [Int] { processes.flatMap(\.ports).sorted() }
     public var isWorking: Bool { processes.contains { !$0.isIdle } }
-    /// A project counts as an idle dev server when it listens on a port and every process in it is idle.
-    public var isIdleServer: Bool { !ports.isEmpty && !isWorking }
 }

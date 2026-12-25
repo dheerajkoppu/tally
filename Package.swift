@@ -51,6 +51,12 @@ let package = Package(
         .executableTarget(name: "probe-history", dependencies: ["TallyCore", "TallyHistory"], path: "Probes/probe-history"),
         .executableTarget(name: "probe-projects", dependencies: ["TallyCore", "TallyProjects"], path: "Probes/probe-projects"),
         .executableTarget(name: "probe-update", dependencies: ["TallyExtras"], path: "Probes/probe-update"),
+        .testTarget(
+            name: "TallyTests",
+            dependencies: [
+                "TallyCore", "TallyProcesses", "TallyHistory", "TallyProjects", "TallyMenuBar", "TallyExtras", "TallyFanHelper",
+            ]
+        ),
     ],
     swiftLanguageModes: [.v5]
 )

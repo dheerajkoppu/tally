@@ -24,14 +24,6 @@ enum InspectorMetric: String, CaseIterable, Identifiable {
         }
     }
 
-    var tint: Color {
-        switch self {
-        case .cpu: Palette.accent
-        case .memory: Palette.accent
-        case .power: Palette.accent
-        }
-    }
-
     /// The smallest top of scale, so an idle app draws a flat line near the bottom.
     var floor: Double {
         switch self {
@@ -67,11 +59,6 @@ struct InspectorSample: Equatable {
 
 enum InspectorSort: String {
     case cpu, memory
-}
-
-struct InspectorHistoryKey: Hashable {
-    var range: MetricRange
-    var metric: InspectorMetric
 }
 
 /// State for one inspector sheet. Publishes nothing itself: the sheet redraws on every sample anyway,

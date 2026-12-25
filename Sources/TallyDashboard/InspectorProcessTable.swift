@@ -71,14 +71,11 @@ struct InspectorProcessTable: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
             } else {
-                ForEach(Array(visible.enumerated()), id: \.element.pid) { index, process in
-                    InspectorProcessRow(
-                        row: InspectorProcessRowModel(process),
-                        isStriped: index.isMultiple(of: 2),
-                        onQuit: onQuit,
-                        onForceQuit: onForceQuit
-                    )
-                    .equatable()
+                if showsAll {
+                    // macOS alone can have 800 processes, so only the rows in view are built.
+                    LazyVStack(spacing: 0) { rows(visible) }
+                } else {
+                    rows(visible)
                 }
                 if sorted.count > Self.visibleCount {
                     InspectorShowAllButton(count: sorted.count, showsAll: $showsAll)
@@ -89,6 +86,18 @@ struct InspectorProcessTable: View {
         .metricSurface()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Processes")
+    }
+
+    private func rows(_ visible: [ProcessSample]) -> some View {
+        ForEach(Array(visible.enumerated()), id: \.element.pid) { index, process in
+            InspectorProcessRow(
+                row: InspectorProcessRowModel(process),
+                isStriped: index.isMultiple(of: 2),
+                onQuit: onQuit,
+                onForceQuit: onForceQuit
+            )
+            .equatable()
+        }
     }
 
     private var sortedProcesses: [ProcessSample] {

@@ -150,7 +150,7 @@ public struct GeneralSettingsPane: View {
     }
 }
 
-/// Tally' own CPU and memory. The only part of the pane that follows each sample.
+/// Tally's own CPU and memory. The only part of the pane that follows each sample.
 private struct OwnUsageFigures: View {
     @ObservedObject private var store = TallyStore.shared
     private static let pid = ProcessInfo.processInfo.processIdentifier

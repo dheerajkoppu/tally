@@ -54,8 +54,6 @@ public enum Palette {
     /// Chevrons, placeholders and other marks that need 3:1, never small text.
     public static let ink3 = Color.dynamic(light: 0x8A8A8F, dark: 0x808085, increasedContrastLight: 0x55555A, increasedContrastDark: 0xB4B4B9)
     public static let line = Color.dynamic(light: 0x000000, dark: 0xFFFFFF, increasedContrastLight: 0x000000, increasedContrastDark: 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.10, increasedContrastAlpha: 0.32)
-    /// The outline cards get when Increase Contrast is on.
-    public static let cardEdge = Color.dynamic(light: 0x000000, dark: 0xFFFFFF, increasedContrastLight: 0x000000, increasedContrastDark: 0xFFFFFF, lightAlpha: 0.10, darkAlpha: 0.14, increasedContrastAlpha: 0.45)
     /// The 3:1 outline cards and controls get when Show Borders or Increase Contrast is on.
     public static let outline = Color.dynamic(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.45, darkAlpha: 0.42)
 
@@ -164,9 +162,6 @@ public enum Typography {
     public static let tileName = Font.system(size: 14, weight: .semibold)
     /// The figure under the Top App tile's name.
     public static let tileFootnote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
-    /// Tab switcher titles and symbols.
-    public static let tabTitle = Font.system(size: 13, weight: .medium)
-    public static let tabSymbol = Font.system(size: 12, weight: .medium)
     /// Segmented ranges ("Live", "12 h").
     public static let segment = Font.system(size: 11, weight: .medium).monospacedDigit()
     /// Short tags ("8 P", "Macintosh HD").
@@ -224,7 +219,6 @@ public enum Typography {
     public static let rowTitle = Font.system(size: 13.5, weight: .semibold)
     public static let rowSubtitle = Font.system(size: 11.5)
     public static let rowValue = Font.system(size: 13.5, weight: .semibold).monospacedDigit()
-    public static let sectionCaps = Font.system(size: 11, weight: .semibold)
     /// The smallest text size anywhere in the app.
     public static let minimumSize: CGFloat = 10
 }
@@ -234,7 +228,6 @@ public enum Metrics {
     public static let cardPadding: CGFloat = 14
     public static let gridSpacing: CGFloat = 12
     public static let badgeSize: CGFloat = 22
-    public static let badgeRadius: CGFloat = 7
     /// Small tiles, such as the device tiles on the Sensors tab.
     public static let tileRadius: CGFloat = 10
     public static let chipRadius: CGFloat = 5
