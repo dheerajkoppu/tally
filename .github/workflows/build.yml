@@ -8,15 +8,32 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: macos-26
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          xcode-version: latest-stable
-      - name: Build every target
-        run: swift build
+          fetch-depth: 0
+      # Main only accepts a pull request once this job passes, so it always runs and skips its steps instead.
+      - name: Look for changes beyond the website and docs
+        id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':!site' ':!docs' ':!*.md' ':!LICENSE' ':!.github/ISSUE_TEMPLATE' ':!.github/workflows/pages.yml'; then
+            echo "Only the website or docs changed."
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build every target and run the tests
+        if: steps.changes.outputs.code
+        run: swift test
       - name: Build the app bundle
+        if: steps.changes.outputs.code
         run: ./scripts/build-app.sh debug

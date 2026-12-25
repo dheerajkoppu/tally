@@ -24,6 +24,23 @@ if [ "${TALLY_UNIVERSAL:-0}" = "1" ]; then
     ARCHITECTURES=(--arch arm64 --arch x86_64)
 fi
 
+# The Icon Composer document compiles to Assets.car (the layered icon for macOS 26 and later, plus flattened
+# images) and AppIcon.icns (for earlier releases), while Swift builds. Without Xcode's actool, the committed
+# AppIcon.icns is used. actool works through a long-lived agent with its own working directory, so it gets
+# absolute paths.
+ICON_PID=""
+if [ -d Resources/AppIcon.icon ] && xcrun --find actool > /dev/null 2>&1; then
+    ICON_WORK="$(mktemp -d -t tally-icon)"
+    trap 'rm -rf "$ICON_WORK"' EXIT
+    mkdir "$ICON_WORK/compiled"
+    xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$ICON_WORK/compiled" \
+        --output-format human-readable-text --warnings --errors \
+        --output-partial-info-plist "$ICON_WORK/partial.plist" \
+        --app-icon AppIcon --platform macosx --target-device mac \
+        --minimum-deployment-target 15.0 --standalone-icon-behavior all > "$ICON_WORK/actool.log" 2>&1 &
+    ICON_PID=$!
+fi
+
 swift build -c "$CONFIGURATION" --scratch-path "$SCRATCH" ${ARCHITECTURES[@]+"${ARCHITECTURES[@]}"} --product Tally
 swift build -c "$CONFIGURATION" --scratch-path "$SCRATCH" ${ARCHITECTURES[@]+"${ARCHITECTURES[@]}"} --product TallyFanHelper
 BIN_PATH="$(swift build -c "$CONFIGURATION" --scratch-path "$SCRATCH" ${ARCHITECTURES[@]+"${ARCHITECTURES[@]}"} --show-bin-path)"
@@ -33,24 +50,13 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/
 cp "$BIN_PATH/Tally" "$APP/Contents/MacOS/Tally"
 cp "$BIN_PATH/TallyFanHelper" "$APP/Contents/Library/LaunchServices/$HELPER_LABEL"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-# The Icon Composer document compiles to Assets.car (the layered icon for macOS 26 and later, plus flattened
-# images) and AppIcon.icns (for earlier releases). Without Xcode's actool, the committed AppIcon.icns is used.
-# actool works through a long-lived agent with its own working directory, so it gets absolute paths.
-if [ -d Resources/AppIcon.icon ] && xcrun --find actool > /dev/null 2>&1; then
-    APP_RESOURCES="$(cd "$APP/Contents/Resources" && pwd)"
-    ICON_WORK="$(mktemp -d -t tally-icon)"
-    xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$APP_RESOURCES" \
-        --output-format human-readable-text --warnings --errors \
-        --output-partial-info-plist "$ICON_WORK/partial.plist" \
-        --app-icon AppIcon --platform macosx --target-device mac \
-        --minimum-deployment-target 15.0 --standalone-icon-behavior all > "$ICON_WORK/actool.log" 2>&1 || true
-    if grep -q "error:" "$ICON_WORK/actool.log" || [ ! -f "$APP_RESOURCES/Assets.car" ]; then
+if [ -n "$ICON_PID" ]; then
+    if ! wait "$ICON_PID" || grep -q "error:" "$ICON_WORK/actool.log" || [ ! -f "$ICON_WORK/compiled/Assets.car" ]; then
         cat "$ICON_WORK/actool.log"
-        rm -rf "$ICON_WORK"
         exit 1
     fi
     grep "warning:" "$ICON_WORK/actool.log" || true
-    rm -rf "$ICON_WORK"
+    cp "$ICON_WORK/compiled/"* "$APP/Contents/Resources/"
 elif [ -f Resources/AppIcon.icns ]; then
     cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 fi
